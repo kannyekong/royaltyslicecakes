@@ -8,7 +8,7 @@ supabase.from('orders').select('*').order('created_at',{ascending:false}).limit(
 supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
 supabase.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
 ]);
-const newOrderCount=notificationCount??0;
+const notificationNewOrderCount=notificationCount??0;
 const formatDate=(value:string)=>new Date(value).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
 ---
 <!doctype html>
@@ -16,7 +16,7 @@ const formatDate=(value:string)=>new Date(value).toLocaleString('en-NG',{dateSty
 <body class="admin-body">
 <header class="admin-topbar">
 <a href="/admin/" class="admin-brand" aria-label="Royalty Slice admin dashboard"><img src="/assets/images/logo.jpeg" alt="Royalty Slice Cakes & Confectionery"/><span>Royalty Slice Cakes</span></a>
-<details class="admin-notification"><summary aria-label="Notifications"><Bell size={19}/>{newOrderCount>0&&<span class="admin-notification-count">{newOrderCount>99?'99+':newOrderCount}</span>}</summary><div class="admin-notification-menu"><div class="admin-notification-heading"><strong>New order requests</strong><span>{newOrderCount} new</span></div>
+<details class="admin-notification"><summary aria-label="Notifications"><Bell size={19}/>{notificationNewOrderCount>0&&<span class="admin-notification-count">{notificationNewOrderCount>99?'99+':newOrderCount}</span>}</summary><div class="admin-notification-menu"><div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount} new</span></div>
 {notificationOrders?.length?notificationOrders.map(item=><a class="admin-notification-item" href={`/admin/orders#order-${item.id}`}><span class="admin-notification-dot"></span><span><strong>{item.customer_name}</strong><small>{item.product_name} · {item.order_number}</small></span><ChevronRight size={16}/></a>):<p class="admin-notification-empty">You're all caught up.</p>}
 <a class="admin-notification-all" href="/admin/orders">View all order activity <ArrowRight size={15}/></a></div></details>
 <form action="/api/admin/logout" method="post"><button class="admin-link-button" type="submit"><LogOut size={16}/><span>Sign out</span></button></form>
