@@ -873,14 +873,6 @@ td {
 }
 
 
-/* Homepage hero slideshow */
-.shop-hero{position:relative;isolation:isolate;overflow:hidden;}
-.shop-hero .hero-slides{position:absolute;inset:0;z-index:0;display:block;overflow:hidden;}
-.shop-hero .hero-slide{display:block;position:absolute;top:0;left:0;width:100%;max-width:none;height:100%;margin:0;object-fit:cover;object-position:center;filter:brightness(.64);opacity:0;transition:opacity 1s ease;pointer-events:none;}
-.shop-hero .hero-slide.is-active{opacity:1;}
-.shop-hero .hero-card{z-index:2;}
-@media(prefers-reduced-motion:reduce){.shop-hero .hero-slide{transition:none;}}
-
 /* Footer social links */
 .footer-socials{display:flex;align-items:center;gap:16px;margin-top:20px;}
 .footer-socials .social-link{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;text-decoration:none;transition:transform .2s ease,filter .2s ease;}
