@@ -20,6 +20,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Website settings</title>
+    <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg" />
     <link rel="stylesheet" href="/assets/css/admin.css" />
   </head>
   <body class="admin-body">
@@ -29,7 +30,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
         <span>Royalty Slice Cakes</span>
       </a>
       <details class="admin-notification">
-<summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : newOrderCount}</span>}</summary>
+<summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : notificationNewOrderCount}</span>}</summary>
 <div class="admin-notification-menu">
 <div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount ?? 0} new</span></div>
 {notificationOrders?.length ? notificationOrders.map((item) => (
@@ -48,7 +49,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
       <aside class="admin-sidebar">
 <a href="/admin/"><LayoutDashboard size={18} /><span>Dashboard</span></a>
 <a href="/admin/products#add-product"><PlusCircle size={18} /><span>Add products</span></a>
-<a href="/admin/products#catalogue"><Package size={18} /><span>Product Catalogue</span></a>
+<a href="/admin/catalogue"><Package size={18} /><span>Product Catalogue</span></a>
 <a href="/admin/orders"><ClipboardList size={18} /><span>Contact forms</span></a>
 <a class="active" href="/admin/settings"><Settings size={18} /><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17} /><span>View live website</span></a>
