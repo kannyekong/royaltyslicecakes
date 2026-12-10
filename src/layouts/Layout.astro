@@ -59,11 +59,6 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <div class="utility wrap">
-      <span>{settings.tagline}</span>
-      <span>{settings.opening_hours}</span>
-    </div>
-
     <header class="masthead wrap">
       <a class="brand" href="/">
         <img
@@ -148,38 +143,24 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
           )}
           {settings.address && <p>{settings.address}</p>}
           {settings.opening_hours && <p>{settings.opening_hours}</p>}
-          {settings.whatsapp_number && (
-            <p>
-              <a
-                href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+          <div class="footer-socials" aria-label="Social media links">
+            {settings.whatsapp_number && (
+              <a class="social-link social-whatsapp" href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
                 <Icon name="simple-icons:whatsapp" />
               </a>
-            </p>
-          )}
-          <div class="footer-socials">
+            )}
             {settings.instagram_url && (
-              <a href={settings.instagram_url} target="_blank" rel="noreferrer">
+              <a class="social-link social-instagram" href={settings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram">
                 <Icon name="simple-icons:instagram" />
               </a>
             )}
             {settings.facebook_url && (
-              <a href={settings.facebook_url} target="_blank" rel="noreferrer">
+              <a class="social-link social-facebook" href={settings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook">
                 <Icon name="simple-icons:facebook" />
               </a>
             )}
           </div>
         </div>
-      </div>
-      <div class="wrap footer-bottom">
-        <p>
-          Orders are requests until the bakery contacts you to confirm availability, final pricing
-          and fulfilment details.
-        </p>
-        <a href="./contact.html">Contact</a>
-        <a href="/admin/login">Admin</a>
       </div>
     </footer>
     <Viewer />
