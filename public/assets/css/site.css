@@ -126,7 +126,7 @@ textarea {
 .nav-action {
   text-decoration: none;
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: 300 !important;
   padding-block: 16px;
 }
 .desktop-nav a[aria-current],
@@ -139,8 +139,9 @@ textarea {
   z-index: 10;
   flex: 1;
 }
-.mobile-menu summary {
-  font-weight: 400;
+.mobile-menu summary,
+.mobile-menu nav a {
+  font-weight: 300 !important;
   padding: 15px 0;
 }
 .mobile-menu nav {
