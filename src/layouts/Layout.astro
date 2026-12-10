@@ -72,7 +72,10 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
           class="site-logo"
         />
       </a>
-      <p class="masthead-business-name">{settings.business_name}</p>
+      <p
+        class="masthead-business-name"
+        style="display:block;width:fit-content;max-width:95%;margin:13px auto 0;color:var(--ink);font-family:'Lora',Georgia,serif;font-size:clamp(1.5rem,2.5vw,1.85rem);font-style:normal;font-weight:700;line-height:1.2;letter-spacing:0.01em;text-align:center;"
+      >{settings.business_name}</p>
     </header>
     <div class="navigation">
       <div class="wrap nav-inner">
