@@ -1,0 +1,144 @@
+---
+import { getSiteSettings, requireAdmin } from '../../lib/supabase';
+if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
+const settings = await getSiteSettings();
+const saved = Astro.url.searchParams.get('saved');
+const error = Astro.url.searchParams.get('error');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Website settings</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <header class="admin-topbar">
+      <a href="/admin/" class="admin-brand">
+        Bakery Admin
+      </a>
+      <form action="/api/admin/logout" method="post">
+        <button class="admin-link-button">Sign out</button>
+      </form>
+    </header>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <a href="/admin/">Dashboard</a>
+        <a href="/admin/products">Products</a>
+        <a class="active" href="/admin/settings">
+          Website settings
+        </a>
+        <a href="/" target="_blank">
+          View website ↗
+        </a>
+      </aside>
+      <main class="admin-main">
+        <div class="admin-page-heading">
+          <div>
+            <p class="admin-eyebrow">Website content</p>
+            <h1>Website settings</h1>
+            <p>Update your bakery's contact details, homepage text and images.</p>
+          </div>
+        </div>
+        {saved && <p class="admin-success">Website settings saved.</p>}
+        {error && <p class="admin-alert">There was a problem saving settings ({error}).</p>}
+        <section class="admin-panel">
+          <form
+            class="admin-form"
+            action="/api/admin/settings"
+            method="post"
+            enctype="multipart/form-data"
+          >
+            <h2>Business information</h2>
+            <div class="admin-form-grid">
+              <div>
+                <label>Business name</label>
+                <input name="business_name" required value={settings.business_name} />
+              </div>
+              <div>
+                <label>Tagline</label>
+                <input name="tagline" value={settings.tagline} />
+              </div>
+            </div>
+            <div class="admin-form-grid">
+              <div>
+                <label>Phone number</label>
+                <input name="phone" value={settings.phone} />
+              </div>
+              <div>
+                <label>WhatsApp number (international format)</label>
+                <input
+                  name="whatsapp_number"
+                  value={settings.whatsapp_number}
+                  placeholder="2348012345678"
+                />
+              </div>
+            </div>
+            <div class="admin-form-grid">
+              <div>
+                <label>Email address</label>
+                <input name="email" type="email" value={settings.email} />
+              </div>
+              <div>
+                <label>Opening hours</label>
+                <input name="opening_hours" value={settings.opening_hours} />
+              </div>
+            </div>
+            <div>
+              <label>Business address</label>
+              <textarea name="address" rows="2">{settings.address}</textarea>
+            </div>
+            <h2>Homepage</h2>
+            <div>
+              <label>Hero heading</label>
+              <input name="hero_title" value={settings.hero_title} />
+            </div>
+            <div>
+              <label>Hero description</label>
+              <textarea name="hero_description" rows="3">{settings.hero_description}</textarea>
+            </div>
+            <div>
+              <label>Homepage hero image (JPG, PNG or WebP; max 5MB)</label>
+              <input name="hero_image" type="file" accept="image/jpeg,image/png,image/webp" />
+              {settings.hero_image_url && (
+                <a href={settings.hero_image_url} target="_blank" rel="noreferrer">
+                  View current hero image
+                </a>
+              )}
+            </div>
+            <div>
+              <label>About section text</label>
+              <textarea name="about_text" rows="5">{settings.about_text}</textarea>
+            </div>
+            <div>
+              <label>About section image (JPG, PNG or WebP; max 5MB)</label>
+              <input name="about_image" type="file" accept="image/jpeg,image/png,image/webp" />
+              {settings.about_image_url && (
+                <a href={settings.about_image_url} target="_blank" rel="noreferrer">
+                  View current about image
+                </a>
+              )}
+            </div>
+            <h2>Social media</h2>
+            <div class="admin-form-grid">
+              <div>
+                <label>Instagram URL</label>
+                <input name="instagram_url" type="url" value={settings.instagram_url} />
+              </div>
+              <div>
+                <label>Facebook URL</label>
+                <input name="facebook_url" type="url" value={settings.facebook_url} />
+              </div>
+            </div>
+            <button class="admin-button" type="submit">
+              Save website settings
+            </button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

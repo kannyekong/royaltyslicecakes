@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import { getSiteSettings } from '../lib/supabase';
+const settings = await getSiteSettings();
+const phone = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : null;
+const cakeImage = settings.about_image_url || settings.hero_image_url;
+---
+
+<Layout
+  title="Custom cakes"
+  description="Ask the bakery about a custom cake for your celebration."
+  page="cakes.html"
+>
+  <PageHeading
+    title="A cake made for your occasion."
+    intro="Tell us about your celebration, preferred date, size, flavour and design ideas."
+  />
+  <section class="wrap section two-col">
+    {cakeImage ? (
+      <img src={cakeImage} alt="A cake made by the bakery" />
+    ) : (
+      <div class="product-image-placeholder">Celebration cakes</div>
+    )}
+    <div class="stack">
+      <span class="eyebrow">Custom cakes</span>
+      <h2>Make it personal.</h2>
+      <p>
+        Share your ideas and the bakery will get back to you to discuss availability, design options
+        and pricing.
+      </p>
+      <p>For a quicker response, call the bakery directly.</p>
+      <div class="cluster">
+        <a class="button" href="/order?custom=1">
+          Request a cake quote →
+        </a>
+        {phone && (
+          <a class="plain-link" href={phone}>
+            Call the bakery
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+</Layout>

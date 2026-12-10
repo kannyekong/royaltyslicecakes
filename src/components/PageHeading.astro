@@ -1,0 +1,26 @@
+---
+interface Props {
+  title: string;
+  intro: string;
+  section?: string;
+}
+const { title, intro, section } = Astro.props;
+---
+
+<header class="page-heading">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <a href="./index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      {section && (
+        <>
+          <span>{section}</span>
+          <span aria-hidden="true">/</span>
+        </>
+      )}
+      <span aria-current="page">{title}</span>
+    </nav>
+    <h1>{title}</h1>
+    <p>{intro}</p>
+  </div>
+</header>

@@ -1,0 +1,37 @@
+---
+import { formatNaira } from '../lib/supabase';
+interface Props {
+  product: any;
+  priority?: boolean;
+}
+const { product: p, priority = false } = Astro.props;
+const image = p.image_url;
+const price = formatNaira(p.price_kobo, p.price_label);
+---
+
+<article class="product-card">
+  <a
+    href={`/order?product=${encodeURIComponent(p.slug)}`}
+    class="card-image"
+    aria-label={`Order ${p.name}`}
+  >
+    {image ? (
+      <img src={image} alt={p.image_alt || p.name} loading={priority ? 'eager' : 'lazy'} />
+    ) : (
+      <div class="product-image-placeholder" aria-hidden="true">
+        Freshly made
+      </div>
+    )}
+  </a>
+  <div class="card-copy">
+    <span class="eyebrow">{p.category?.name || 'From our kitchen'}</span>
+    <h3>
+      <a href={`/order?product=${encodeURIComponent(p.slug)}`}>{p.name}</a>
+    </h3>
+    {p.short_description && <p>{p.short_description}</p>}
+    <p class="price">{price}</p>
+    <a class="button" href={`/order?product=${encodeURIComponent(p.slug)}`}>
+      Order now →
+    </a>
+  </div>
+</article>

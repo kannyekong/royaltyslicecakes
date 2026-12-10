@@ -1,0 +1,186 @@
+---
+import Head from '@freecss/template-kit/components/Head.astro';
+import Viewer from '../components/Viewer.astro';
+import { ShoppingBag, Menu, Search, Phone, MapPin } from 'lucide-astro';
+import { pages } from '../site';
+import { getSiteSettings } from '../lib/supabase';
+import { Icon } from 'astro-icon/components';
+interface Props {
+  title: string;
+  description: string;
+  page: string;
+  noindex?: boolean;
+}
+const { title, description, page, noindex = false } = Astro.props;
+const settings = await getSiteSettings();
+const siteName = settings.business_name || 'Your Bakery Name';
+const siteUrl = import.meta.env.PUBLIC_SITE_URL;
+const canonical = siteUrl && !noindex ? new URL(page, siteUrl).href : undefined;
+const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head
+      title={`${title} | ${siteName}`}
+      description={description}
+      siteName={siteName}
+      noindex={noindex || import.meta.env.PUBLIC_PREVIEW === 'true'}
+      canonical={canonical}
+      image={
+        settings.hero_image_url ||
+        (siteUrl ? new URL('assets/images/social.jpg', siteUrl).href : undefined)
+      }
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <link
+      rel="preload"
+      href="./assets/fonts/first-light-sans-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/first-light-serif-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./assets/css/site.css?v=1.1.0" />
+    <link rel="stylesheet" href="./assets/css/admin.css?v=1.0.0" />
+    <script is:inline defer src="./assets/js/site.js?v=1.0.0"></script>
+  </head>
+  <body class="bakery">
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <div class="utility wrap">
+      <span>{settings.tagline}</span>
+      <span>{settings.opening_hours}</span>
+    </div>
+
+    <header class="masthead wrap">
+      <a class="brand" href="/">
+        <img
+          src="/assets/images/royalty.png"
+          width="100"
+          height="100"
+          alt={`${siteName} logo`}
+          class="site-logo"
+        />
+      </a>
+      <p>
+        <i>{settings.tagline}</i>
+      </p>
+    </header>
+    <div class="navigation">
+      <div class="wrap nav-inner">
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="./index.html" aria-current={page === 'index.html' ? 'page' : undefined}>
+            Home
+          </a>
+          {pages.map((item) => (
+            <a href={`./${item.file}`} aria-current={page === item.file ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <details class="mobile-menu" data-menu>
+          <summary>
+            Menu <span aria-hidden="true">+</span>
+          </summary>
+          <nav aria-label="Mobile navigation">
+            <a href="./index.html">Home</a>
+            {pages.map((item) => (
+              <a href={`./${item.file}`}>{item.label}</a>
+            ))}
+          </nav>
+        </details>
+        {phoneHref ? (
+          <a class="nav-action" href={phoneHref}>
+            <Phone size={16} />
+            Call to order
+          </a>
+        ) : (
+          <a class="nav-action" href="./contact.html">
+            Contact us →
+          </a>
+        )}
+      </div>
+    </div>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="footer-brand" href="./index.html">
+            {siteName}
+          </a>
+          <p>{settings.tagline}</p>
+        </div>
+        <nav aria-label="Footer navigation">
+          {pages.map((item) => (
+            <a href={`./${item.file}`}>{item.label}</a>
+          ))}
+          <a href="./contact.html">Contact</a>
+        </nav>
+        <div>
+          <h2>Find the bakery</h2>
+          {settings.phone && (
+            <p>
+              <a class="email-link" href={phoneHref}>
+                {settings.phone}
+              </a>
+            </p>
+          )}
+          {settings.email && (
+            <p>
+              <a class="email-link" href={`mailto:${settings.email}`}>
+                {settings.email}
+              </a>
+            </p>
+          )}
+          {settings.address && <p>{settings.address}</p>}
+          {settings.opening_hours && <p>{settings.opening_hours}</p>}
+          {settings.whatsapp_number && (
+            <p>
+              <a
+                href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Icon name="simple-icons:whatsapp" />
+              </a>
+            </p>
+          )}
+          <div class="footer-socials">
+            {settings.instagram_url && (
+              <a href={settings.instagram_url} target="_blank" rel="noreferrer">
+                <Icon name="simple-icons:instagram" />
+              </a>
+            )}
+            {settings.facebook_url && (
+              <a href={settings.facebook_url} target="_blank" rel="noreferrer">
+                <Icon name="simple-icons:facebook" />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        <p>
+          Orders are requests until the bakery contacts you to confirm availability, final pricing
+          and fulfilment details.
+        </p>
+        <a href="./contact.html">Contact</a>
+        <a href="/admin/login">Admin</a>
+      </div>
+    </footer>
+    <Viewer />
+  </body>
+</html>

@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import { getSiteSettings } from '../lib/supabase';
+const settings = await getSiteSettings();
+---
+
+<Layout
+  title="About our bakery"
+  description={`Learn more about ${settings.business_name}.`}
+  page="bakery.html"
+>
+  <PageHeading title="A little about our bakery." intro={settings.tagline} />
+  <section class="wrap section two-col">
+    <div class="stack">
+      <span class="eyebrow">Our story</span>
+      <h2>{settings.business_name}</h2>
+      <p>
+        {settings.about_text ||
+          'We make cakes, pastries and confectionery for everyday treats and special occasions. Visit our menu to see what is currently available.'}
+      </p>
+      <a class="button" href="./menu.html">
+        Explore the menu →
+      </a>
+    </div>
+    {settings.about_image_url ? (
+      <img src={settings.about_image_url} alt={`Inside ${settings.business_name}`} />
+    ) : (
+      <div class="product-image-placeholder">Made with care</div>
+    )}
+  </section>
+</Layout>

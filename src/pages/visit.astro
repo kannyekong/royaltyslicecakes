@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import { getSiteSettings } from '../lib/supabase';
+const settings = await getSiteSettings();
+const phone = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : null;
+---
+
+<Layout
+  title="Visit us"
+  description={`Find the address and opening hours for ${settings.business_name}.`}
+  page="visit.html"
+>
+  <PageHeading title="Come and say hello." intro="Find our location and plan your visit." />
+  <section class="wrap section two-col">
+    <div class="stack">
+      <span class="eyebrow">Visit the bakery</span>
+      <h2>{settings.business_name}</h2>
+      {settings.address && <p>{settings.address}</p>}
+      {settings.opening_hours && (
+        <p>
+          <strong>Opening hours</strong>
+          <br />
+          {settings.opening_hours}
+        </p>
+      )}
+      {phone && (
+        <a class="button" href={phone}>
+          Call before you visit →
+        </a>
+      )}
+      {!settings.address && (
+        <p>Our address will be added here soon. Please contact the bakery for directions.</p>
+      )}
+    </div>
+    <div class="detail-aside stack">
+      <h2>Before you visit</h2>
+      <p>
+        If you are coming to collect an order, please wait for the bakery to confirm your collection
+        time.
+      </p>
+      <a class="plain-link" href="./contact.html">
+        Contact the bakery →
+      </a>
+    </div>
+  </section>
+</Layout>

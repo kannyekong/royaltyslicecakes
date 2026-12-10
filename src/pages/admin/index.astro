@@ -1,0 +1,149 @@
+---
+import { getServiceClient, requireAdmin } from '../../lib/supabase';
+if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
+const supabase = getServiceClient();
+const [{ data: orders }, { count: productCount }, { count: newOrderCount }] = await Promise.all([
+  supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(30),
+  supabase.from('products').select('*', { count: 'exact', head: true }).eq('is_active', true),
+  supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+]);
+const formatDate = (value: string) =>
+  new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Admin dashboard</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <header class="admin-topbar">
+      <a href="/admin/" class="admin-brand">
+        Bakery Admin
+      </a>
+      <form action="/api/admin/logout" method="post">
+        <button class="admin-link-button">Sign out</button>
+      </form>
+    </header>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <a class="active" href="/admin/">
+          Dashboard
+        </a>
+        <a href="/admin/products">Products</a>
+        <a href="/admin/settings">Website settings</a>
+        <a href="/" target="_blank">
+          View website ↗
+        </a>
+      </aside>
+      <main class="admin-main">
+        <div class="admin-page-heading">
+          <div>
+            <p class="admin-eyebrow">Overview</p>
+            <h1>Dashboard</h1>
+            <p>Manage new order requests and keep your website up to date.</p>
+          </div>
+        </div>
+        <div class="admin-stats">
+          <article>
+            <span>Active products</span>
+            <strong>{productCount ?? 0}</strong>
+          </article>
+          <article>
+            <span>New order requests</span>
+            <strong>{newOrderCount ?? 0}</strong>
+          </article>
+        </div>
+        <section class="admin-panel">
+          <div class="admin-panel-heading">
+            <h2>Recent order requests</h2>
+            <span>{orders?.length ?? 0} recent</span>
+          </div>
+          {orders?.length ? (
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Requested date</th>
+                    <th>Received</th>
+                    <th>Status</th>
+                    <th>WhatsApp</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order) => (
+                    <tr>
+                      <td>
+                        <strong>{order.order_number}</strong>
+                      </td>
+                      <td>
+                        {order.customer_name}
+                        <small>{order.customer_phone}</small>
+                      </td>
+                      <td>
+                        {order.product_name}
+                        <small>Qty: {order.quantity}</small>
+                        <details class="admin-order-details">
+                          <summary>Full details</summary>
+                          <small>Email: {order.customer_email || 'Not provided'}</small>
+                          <small>Fulfilment: {order.fulfilment_method}</small>
+                          <small>Address: {order.delivery_address || 'Not applicable'}</small>
+                          <small>Notes: {order.customer_note || 'None'}</small>
+                        </details>
+                      </td>
+                      <td>
+                        {order.preferred_date || 'Not specified'}
+                        <small>{order.fulfilment_method}</small>
+                      </td>
+                      <td>{formatDate(order.created_at)}</td>
+                      <td>
+                        <select data-order-status data-id={order.id} value={order.status}>
+                          <option value="new">New</option>
+                          <option value="contacted">Contacted</option>
+                          <option value="accepted">Accepted</option>
+                          <option value="completed">Completed</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                      </td>
+                      <td>
+                        <span class={`status status-${order.notification_status}`}>
+                          {order.notification_status}
+                        </span>
+                        {order.notification_error && (
+                          <small title={order.notification_error}>Notification issue</small>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p class="admin-empty">No order requests yet.</p>
+          )}
+        </section>
+      </main>
+    </div>
+    <script>
+      document.querySelectorAll<HTMLSelectElement>('[data-order-status]').forEach((select) => {
+        select.addEventListener('change', async () => {
+          const response = await fetch('/api/admin/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: select.dataset.id, status: select.value }),
+          });
+          if (!response.ok) {
+            alert('Could not update order status. Please refresh and try again.');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

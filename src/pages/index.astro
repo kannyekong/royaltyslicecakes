@@ -1,0 +1,101 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getActiveProducts } from '../lib/catalogue';
+import { getSiteSettings } from '../lib/supabase';
+const products = await getActiveProducts();
+const settings = await getSiteSettings();
+const featured = products.filter((product) => product.is_featured).slice(0, 3);
+const displayProducts = featured.length ? featured : products.slice(0, 3);
+---
+
+<Layout
+  title="Freshly made for every occasion"
+  description="Explore cakes, pastries and freshly made treats. Send an order request online or call the bakery."
+  page="index.html"
+>
+  <section class="shop-hero">
+    {settings.hero_image_url ? (
+      <img src={settings.hero_image_url} alt="Freshly made bakery treats" />
+    ) : (
+      <div class="hero-placeholder">Freshly made, just for you</div>
+    )}
+    <div class="hero-card">
+      <span class="eyebrow">Welcome to {settings.business_name}</span>
+      <h1>{settings.hero_title}</h1>
+      <p>{settings.hero_description}</p>
+      <a class="button" href="./menu.html">
+        Explore our menu →
+      </a>
+    </div>
+  </section>
+  <div class="hours-strip">
+    <div class="wrap">
+      <span>{settings.address}</span>
+      <span>{settings.opening_hours}</span>
+      <a href="./visit.html">Visit the bakery →</a>
+    </div>
+  </div>
+  <section class="wrap section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Made with care</span>
+        <h2>
+          Something lovely
+          <br />
+          for your table.
+        </h2>
+      </div>
+      <a class="plain-link" href="./menu.html">
+        View all products →
+      </a>
+    </div>
+    {displayProducts.length ? (
+      <div class="product-grid">
+        {displayProducts.map((product, index) => (
+          <ProductCard product={product} priority={index === 0} />
+        ))}
+      </div>
+    ) : (
+      <div class="empty-catalogue">
+        <h3>Our menu is being prepared.</h3>
+        <p>Please call the bakery for current products and availability.</p>
+      </div>
+    )}
+  </section>
+  <section class="soft section">
+    <div class="wrap two-col">
+      <div class="stack">
+        <span class="eyebrow">A little about us</span>
+        <h2>
+          Made for moments
+          <br />
+          big and small.
+        </h2>
+        <p>
+          {settings.about_text ||
+            'From everyday treats to celebration cakes, we make something special for the moments worth sharing.'}
+        </p>
+        <a class="plain-link" href="./bakery.html">
+          Discover the bakery →
+        </a>
+      </div>
+      {settings.about_image_url ? (
+        <img src={settings.about_image_url} alt="Inside the bakery" loading="lazy" />
+      ) : (
+        <div class="product-image-placeholder">Baked with care</div>
+      )}
+    </div>
+  </section>
+  <section class="cta-band">
+    <div class="wrap">
+      <div>
+        <h2>Planning something special?</h2>
+        <p>Tell us what you would like and when you need it.</p>
+      </div>
+      <a class="button" href="./cakes.html">
+        Ask about a custom cake →
+      </a>
+    </div>
+  </section>
+</Layout>

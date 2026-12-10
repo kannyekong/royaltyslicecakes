@@ -1,0 +1,59 @@
+---
+import { getSessionClient, getServiceClient } from '../../lib/supabase';
+if (import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY) {
+  const {
+    data: { user },
+  } = await getSessionClient(Astro).auth.getUser();
+  if (user) {
+    const { data: profile } = await getServiceClient()
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (profile?.role === 'admin') return Astro.redirect('/admin/');
+  }
+}
+const error = Astro.url.searchParams.get('error');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Admin login</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <main class="admin-login">
+      <a href="/" class="admin-back">
+        ← View website
+      </a>
+      <h1>Bakery admin</h1>
+      <p>Sign in to manage products, orders and website information.</p>
+      {error && (
+        <p class="admin-alert">
+          {error === 'invalid'
+            ? 'Email or password is incorrect.'
+            : 'This account does not have administrator access.'}
+        </p>
+      )}
+      <form action="/api/admin/login" method="post">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" required autocomplete="username" />
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autocomplete="current-password"
+        />
+        <button class="admin-button" type="submit">
+          Sign in
+        </button>
+      </form>
+    </main>
+  </body>
+</html>

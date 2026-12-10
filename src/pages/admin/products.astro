@@ -1,0 +1,123 @@
+---
+import { getServiceClient, requireAdmin, formatNaira } from '../../lib/supabase';
+import ProductForm from '../../components/admin/ProductForm.astro';
+if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
+const supabase = getServiceClient();
+const [{ data: products }, { data: categories }] = await Promise.all([
+  supabase
+    .from('products')
+    .select('*')
+    .order('sort_order')
+    .order('created_at', { ascending: false }),
+  supabase.from('categories').select('id,name').eq('is_active', true).order('sort_order'),
+]);
+const saved = Astro.url.searchParams.get('saved');
+const error = Astro.url.searchParams.get('error');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Manage products</title>
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <header class="admin-topbar">
+      <a href="/admin/" class="admin-brand">
+        Bakery Admin
+      </a>
+      <form action="/api/admin/logout" method="post">
+        <button class="admin-link-button">Sign out</button>
+      </form>
+    </header>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <a href="/admin/">Dashboard</a>
+        <a class="active" href="/admin/products">
+          Products
+        </a>
+        <a href="/admin/settings">Website settings</a>
+        <a href="/" target="_blank">
+          View website ↗
+        </a>
+      </aside>
+      <main class="admin-main">
+        <div class="admin-page-heading">
+          <div>
+            <p class="admin-eyebrow">Catalogue</p>
+            <h1>Products</h1>
+            <p>Add products, update prices and replace product images.</p>
+          </div>
+        </div>
+        {saved && <p class="admin-success">Product saved successfully.</p>}
+        {error === 'category_exists' && (
+          <p class="admin-alert">
+            Category already exists. Please use the existing category or choose a different name.
+          </p>
+        )}
+        {error === 'category' && (
+          <p class="admin-alert">
+            There was a problem saving the category. Check the category name and slug, then try
+            again.
+          </p>
+        )}
+        {error && !['category_exists', 'category'].includes(error) && (
+          <p class="admin-alert">
+            There was a problem saving the product ({error}). Check the details and try again.
+          </p>
+        )}
+        <section class="admin-panel">
+          <h2>Product categories</h2>
+          <form class="admin-inline-form" action="/api/admin/categories" method="post">
+            <input name="name" placeholder="New category name" required maxlength="80" />
+            <input
+              name="slug"
+              placeholder="category-slug"
+              required
+              pattern="[a-z0-9-]+"
+              maxlength="100"
+            />
+            <button class="admin-button" type="submit">
+              Add category
+            </button>
+          </form>
+          <p class="admin-help">
+            Current categories:{' '}
+            {(categories ?? []).map((category) => category.name).join(' · ') || 'No categories yet'}
+          </p>
+        </section>
+        <section class="admin-panel">
+          <h2>Add a product</h2>
+          <ProductForm categories={categories ?? []} />
+        </section>
+        <section class="admin-panel">
+          <div class="admin-panel-heading">
+            <h2>Existing products</h2>
+            <span>{products?.length ?? 0} products</span>
+          </div>
+          {products?.length ? (
+            <div class="admin-product-list">
+              {products.map((product) => (
+                <details class="admin-product-edit">
+                  <summary>
+                    <span>{product.name}</span>
+                    <small>
+                      {product.is_active ? 'Active' : 'Archived'} ·{' '}
+                      {formatNaira(product.price_kobo, product.price_label)}
+                    </small>
+                  </summary>
+                  <ProductForm product={product} categories={categories ?? []} />
+                </details>
+              ))}
+            </div>
+          ) : (
+            <p class="admin-empty">No products have been added yet.</p>
+          )}
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

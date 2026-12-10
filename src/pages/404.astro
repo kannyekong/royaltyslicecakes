@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+import PageHeading from '../components/PageHeading.astro';
+---
+
+<Layout
+  title={'Page not found'}
+  description={
+    'This page could not be found. Return to the First Light Bakery menu, visit information or home page.'
+  }
+  page="404.html"
+  noindex
+>
+  <PageHeading
+    title="This one isn’t on the counter."
+    intro="The page may have moved, or the address may have been mistyped."
+  />
+  <section class="wrap section narrow stack">
+    <h2>Let’s find a useful place to start.</h2>
+    <p>Browse the sample bakes, plan a visit or head back to the bakery home page.</p>
+    <div class="cluster">
+      <a class="button" href="./index.html">
+        Back to the bakery →
+      </a>
+      <a class="plain-link" href="./menu.html">
+        Bakes & menu →
+      </a>
+    </div>
+  </section>
+</Layout>
