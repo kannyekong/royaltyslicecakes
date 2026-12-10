@@ -119,3 +119,35 @@
 .admin-login-mobile-brand{display:none}
 @media(max-width:800px){.admin-login-shell{grid-template-columns:1fr}.admin-login-visual{min-height:350px;padding:25px 28px}.admin-login-brand img{width:65px;height:54px}.admin-login-visual-copy{margin:55px 0 35px}.admin-login-visual-copy h1{max-width:480px;font-size:43px}.admin-login-content{min-height:620px;padding:58px 26px 85px}.admin-login-content-inner{width:min(100%,440px)}}
 @media(max-width:480px){.admin-login-visual{min-height:300px;padding:20px}.admin-login-visual-copy{margin:38px 0 20px}.admin-login-visual-copy h1{font-size:36px}.admin-login-visual-copy p{font-size:12px}.admin-login-content{min-height:600px;padding:42px 22px 82px}.admin-login-heading h2{font-size:36px}.admin-login-heading{margin-bottom:28px}}
+
+/* Royalty Slice peach admin theme and order notifications */
+.admin-body{background:#fff8f4;color:#3c302b}
+.admin-topbar,.admin-sidebar,.admin-panel,.admin-stats article{background:#fffdfb;border-color:#f1e2d9}
+.admin-brand{font-size:18px;letter-spacing:-.035em;color:#392b26}
+.admin-brand img{border-color:#f0dfd5}
+.admin-sidebar a:hover,.admin-sidebar a.active{background:#fff0e7;color:#ad6348}
+.admin-page-heading h1{color:#3b2c26}.admin-eyebrow{color:#b87559}
+.admin-stats article:after{background:var(--stat-soft,#fff0e7)}
+.admin-stats article:nth-child(2){--stat-soft:#fce8df}.admin-stats article:nth-child(3){--stat-soft:#f9eee3}.admin-stats article:nth-child(4){--stat-soft:#fbe5df}
+.admin-button{border-color:#c77b5d;background:linear-gradient(135deg,#e3a184,#c77b5d);box-shadow:0 5px 12px #c77b5d25}
+.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus,.admin-inline-form input:focus{border-color:#d99a7d;box-shadow:0 0 0 3px #d99a7d25}
+.admin-checks input{accent-color:#c77b5d}.admin-back,.admin-order-details summary{color:#b87559}
+.admin-notification{position:relative;margin-left:auto;margin-right:8px}
+.admin-notification>summary{position:relative;display:grid;place-items:center;width:42px;height:42px;list-style:none;border:1px solid #f0e1d8;border-radius:12px;background:#fffaf7;color:#765346;cursor:pointer}
+.admin-notification>summary::-webkit-details-marker{display:none}.admin-notification>summary:hover{background:#fff0e7;color:#ad6348}
+.admin-notification-count{position:absolute;top:-6px;right:-6px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border:2px solid #fff;border-radius:20px;background:#d96e53;color:#fff;font-size:9px;font-weight:800}
+.admin-notification-menu{position:absolute;top:52px;right:0;z-index:50;width:min(360px,calc(100vw - 32px));overflow:hidden;border:1px solid #f0e1d8;border-radius:16px;background:#fff;box-shadow:0 18px 50px #5b35251f}
+.admin-notification-heading{display:flex;justify-content:space-between;align-items:center;padding:16px 17px;border-bottom:1px solid #f5e9e2;color:#3b2c26;font-size:12px}
+.admin-notification-heading span{color:#b87559;font-size:11px;font-weight:700}
+.admin-notification-item{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid #f7eee9;color:#45352e;text-decoration:none}
+.admin-notification-item:hover{background:#fff8f4}.admin-notification-item>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.admin-notification-item strong{font-size:11px}.admin-notification-item small{overflow:hidden;color:#94847c;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.admin-notification-item svg{color:#b87559}.admin-notification-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#d98a6c}
+.admin-notification-empty{padding:18px;margin:0;color:#8f8179;font-size:11px;text-align:center}
+.admin-notification-all{display:flex;justify-content:center;align-items:center;gap:8px;padding:14px;color:#ad6348;text-decoration:none;font-size:11px;font-weight:800}
+.admin-notification-all:hover{background:#fff8f4}.admin-topbar{gap:14px}
+.admin-order-new{background:#fff9f5}.admin-order-new td:first-child{border-left:3px solid #d98a6c}
+.admin-orders-table{min-width:1050px}.admin-order-stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
+.admin-order-stats article strong{position:relative;z-index:1}html{scroll-behavior:smooth}
+.admin-orders-table tr{scroll-margin-top:100px}
+@media(max-width:600px){.admin-brand{font-size:15px;gap:8px}.admin-brand img{width:40px;height:40px}.admin-topbar{gap:8px}.admin-notification{margin-right:0}.admin-notification>summary{width:38px;height:38px}.admin-order-stats{grid-template-columns:1fr 1fr}}
