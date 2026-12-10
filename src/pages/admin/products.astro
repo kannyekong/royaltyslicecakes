@@ -1,4 +1,5 @@
 ---
+import { LayoutDashboard, Package, Settings, ExternalLink, LogOut } from 'lucide-astro';
 import { getServiceClient, requireAdmin, formatNaira } from '../../lib/supabase';
 import ProductForm from '../../components/admin/ProductForm.astro';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
@@ -26,22 +27,34 @@ const error = Astro.url.searchParams.get('error');
   </head>
   <body class="admin-body">
     <header class="admin-topbar">
-      <a href="/admin/" class="admin-brand">
-        Royalty Slice
+      <a href="/admin/" class="admin-brand" aria-label="Royalty Slice admin dashboard">
+        <img src="/assets/images/logo.jpeg" alt="Royalty Slice Cakes & Confectionery" />
+        <span>Royalty Slice</span>
       </a>
       <form action="/api/admin/logout" method="post">
-        <button class="admin-link-button">Sign out</button>
+        <button class="admin-link-button" type="submit">
+          <LogOut size={16} strokeWidth={2} />
+          <span>Sign out</span>
+        </button>
       </form>
     </header>
     <div class="admin-layout">
       <aside class="admin-sidebar">
-        <a href="/admin/">Dashboard</a>
-        <a class="active" href="/admin/products">
-          Products
+        <a href="/admin/">
+          <LayoutDashboard size={18} strokeWidth={1.9} />
+          <span>Dashboard</span>
         </a>
-        <a href="/admin/settings">Website settings</a>
-        <a href="/" target="_blank">
-          View live website ↗
+        <a class="active" href="/admin/products">
+          <Package size={18} strokeWidth={1.9} />
+          <span>Product catalogue</span>
+        </a>
+        <a href="/admin/settings">
+          <Settings size={18} strokeWidth={1.9} />
+          <span>Website settings</span>
+        </a>
+        <a href="/" target="_blank" rel="noreferrer">
+          <ExternalLink size={17} strokeWidth={1.9} />
+          <span>View live website</span>
         </a>
       </aside>
       <main class="admin-main">
