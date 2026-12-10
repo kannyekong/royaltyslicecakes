@@ -120,12 +120,18 @@ const notificationNewOrderCount = notificationCount ?? 0;
               <textarea name="hero_description" rows="3">{settings.hero_description}</textarea>
             </div>
             <div>
-              <label>Homepage hero image (JPG, PNG or WebP; max 5MB)</label>
-              <input name="hero_image" type="file" accept="image/jpeg,image/png,image/webp" />
-              {settings.hero_image_url && (
-                <a href={settings.hero_image_url} target="_blank" rel="noreferrer">
-                  View current hero image
-                </a>
+              <label>Homepage hero images (JPG, PNG or WebP; max 5MB each, up to 10 images)</label>
+              <input name="hero_images" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+              <p class="admin-help">Upload several images to create a homepage slideshow. Images change every 5 seconds.</p>
+              {(settings.hero_image_urls ?? (settings.hero_image_url ? [settings.hero_image_url] : [])).length > 0 && (
+                <div class="admin-hero-image-list">
+                  {(settings.hero_image_urls ?? (settings.hero_image_url ? [settings.hero_image_url] : [])).map((imageUrl, index) => (
+                    <label class="admin-hero-image-item">
+                      <img src={imageUrl} alt={`Homepage hero image ${index + 1}`} />
+                      <span><input type="checkbox" name="remove_hero_images" value={imageUrl} /> Remove image {index + 1}</span>
+                    </label>
+                  ))}
+                </div>
               )}
             </div>
             <div>
