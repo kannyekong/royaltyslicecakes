@@ -18,7 +18,7 @@ const error = Astro.url.searchParams.get('error');
   <body class="admin-body">
     <header class="admin-topbar">
       <a href="/admin/" class="admin-brand">
-        Bakery Admin
+        Royalty Slice
       </a>
       <form action="/api/admin/logout" method="post">
         <button class="admin-link-button">Sign out</button>
@@ -27,12 +27,12 @@ const error = Astro.url.searchParams.get('error');
     <div class="admin-layout">
       <aside class="admin-sidebar">
         <a href="/admin/">Dashboard</a>
-        <a href="/admin/products">Products</a>
+        <a href="/admin/products">Product catalogue</a>
         <a class="active" href="/admin/settings">
           Website settings
         </a>
         <a href="/" target="_blank">
-          View website ↗
+          View live website ↗
         </a>
       </aside>
       <main class="admin-main">

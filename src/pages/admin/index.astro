@@ -2,10 +2,12 @@
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
-const [{ data: orders }, { count: productCount }, { count: newOrderCount }] = await Promise.all([
+const [{ data: orders }, { count: productCount }, { count: newOrderCount }, { count: categoryCount }, { count: totalOrderCount }] = await Promise.all([
   supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(30),
   supabase.from('products').select('*', { count: 'exact', head: true }).eq('is_active', true),
   supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+  supabase.from('categories').select('*', { count: 'exact', head: true }).eq('is_active', true),
+  supabase.from('orders').select('*', { count: 'exact', head: true }),
 ]);
 const formatDate = (value: string) =>
   new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
@@ -23,7 +25,7 @@ const formatDate = (value: string) =>
   <body class="admin-body">
     <header class="admin-topbar">
       <a href="/admin/" class="admin-brand">
-        Bakery Admin
+        Royalty Slice
       </a>
       <form action="/api/admin/logout" method="post">
         <button class="admin-link-button">Sign out</button>
@@ -34,10 +36,10 @@ const formatDate = (value: string) =>
         <a class="active" href="/admin/">
           Dashboard
         </a>
-        <a href="/admin/products">Products</a>
+        <a href="/admin/products">Product catalogue</a>
         <a href="/admin/settings">Website settings</a>
         <a href="/" target="_blank">
-          View website ↗
+          View live website ↗
         </a>
       </aside>
       <main class="admin-main">
