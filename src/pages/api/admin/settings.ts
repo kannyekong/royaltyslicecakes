@@ -74,7 +74,6 @@ export const POST: APIRoute = async (context) => {
       if (error) return context.redirect('/admin/settings?error=upload', 303);
       const url = supabase.storage.from('site-images').getPublicUrl(path).data.publicUrl;
       aboutImageUrls.push(url);
-    }
   }
 
   record.about_image_urls = aboutImageUrls;
