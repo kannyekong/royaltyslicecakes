@@ -871,3 +871,21 @@ td {
   visibility: hidden;
   pointer-events: none;
 }
+
+
+/* Homepage hero slideshow */
+.shop-hero{overflow:hidden;}
+.hero-slides{position:absolute;inset:0;}
+.shop-hero .hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.64);opacity:0;transition:opacity 1s ease;}
+.shop-hero .hero-slide.is-active{opacity:1;}
+.hero-card{z-index:2;}
+@media(prefers-reduced-motion:reduce){.shop-hero .hero-slide{transition:none;}}
+
+/* Footer social links */
+.footer-socials{display:flex;align-items:center;gap:16px;margin-top:20px;}
+.footer-socials .social-link{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;text-decoration:none;transition:transform .2s ease,filter .2s ease;}
+.footer-socials .social-link:hover{transform:translateY(-3px);filter:brightness(1.08);}
+.footer-socials .social-link svg{width:27px;height:27px;fill:currentColor;}
+.footer-socials .social-whatsapp{color:#25D366;}
+.footer-socials .social-instagram{color:#E4405F;}
+.footer-socials .social-facebook{color:#1877F2;}
