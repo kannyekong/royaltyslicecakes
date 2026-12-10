@@ -20,14 +20,15 @@
 .admin-body *{box-sizing:border-box}.admin-body h1,.admin-body h2,.admin-body h3,.admin-body p{margin-top:0}
 .admin-topbar{height:76px;padding:0 34px;background:#fff;border-bottom:1px solid #ececf2;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
 .admin-brand{display:flex;align-items:center;gap:12px;color:#25263a;text-decoration:none;font-size:16px;font-weight:800;letter-spacing:-.04em}
-.admin-brand:before{content:'R';display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#6d4ce8,#a48bff);color:#fff;font:24px 'DM Serif Display',serif}
-.admin-link-button{border:1px solid #e9e8f0;background:#fff;color:#55556c;font:600 13px 'Plus Jakarta Sans',sans-serif;border-radius:10px;padding:10px 15px;cursor:pointer}
+.admin-brand img{display:block;width:46px;height:46px;padding:4px;object-fit:contain;border:1px solid #eee8e2;border-radius:13px;background:#fff}
+.admin-brand span{line-height:1.2}
+.admin-link-button{display:inline-flex;align-items:center;gap:8px;border:1px solid #e9e8f0;background:#fff;color:#55556c;font:600 13px 'Plus Jakarta Sans',sans-serif;border-radius:10px;padding:10px 15px;cursor:pointer}
+.admin-link-button svg,.admin-sidebar svg{display:block;flex:0 0 auto}
 .admin-layout{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:calc(100vh - 76px)}
 .admin-sidebar{background:#fff;border-right:1px solid #ececf2;padding:25px 16px;display:flex;flex-direction:column;gap:6px}
 .admin-sidebar:before{content:'WORKSPACE';padding:0 14px 12px;color:#a0a0b3;font-size:10px;font-weight:800;letter-spacing:.16em}
 .admin-sidebar a{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:12px;text-decoration:none;color:#77778d;font-size:13px;font-weight:700;transition:background .2s,color .2s}
-.admin-sidebar a:before{content:'◈';width:18px;flex:0 0 18px;font-size:18px;text-align:center}
-.admin-sidebar a[href='/admin/']:before{content:'▦'}.admin-sidebar a[href='/admin/products']:before{content:'▧'}.admin-sidebar a[href='/admin/settings']:before{content:'⚙'}.admin-sidebar a[href='/admin/categories']:before{content:'▤'}.admin-sidebar a[href='/admin/orders']:before{content:'▣'}.admin-sidebar a[href='/']:before{content:'↗'}
+.admin-sidebar a svg{width:18px;height:18px;color:currentColor}
 .admin-sidebar a:hover,.admin-sidebar a.active{background:#f0edff;color:#6548d8}
 .admin-main{padding:38px;min-width:0;max-width:1600px;width:100%;margin:0 auto}
 .admin-page-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px}
@@ -112,8 +113,6 @@
 .admin-login-submit{display:flex;align-items:center;justify-content:space-between;width:100%;height:54px;margin-top:4px;padding:0 19px;border:0;border-radius:9px;background:#34231e;color:#fff;font:700 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .2s,transform .2s}
 .admin-login-submit:hover{background:#654532;transform:translateY(-1px)}
 .admin-login-submit span:last-child{font-size:19px}
-.admin-login-security{display:flex;align-items:center;justify-content:center;gap:8px;margin:26px 0 0;color:#a09892;font-size:11px}
-.admin-login-security span{color:#987354;font-size:16px}
 .admin-login-back{display:block;width:max-content;margin:27px auto 0;color:#8b6a55;text-decoration:none;font-size:11px;font-weight:700}
 .admin-login-back:hover{color:#4c3025}
 .admin-login-copyright{position:absolute;bottom:25px;left:20px;right:20px;margin:0;color:#aaa19c;text-align:center;font-size:10px}
