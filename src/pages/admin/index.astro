@@ -5,7 +5,9 @@ const supabase = getServiceClient();
 const [{ data: orders }, { count: productCount }, { count: newOrderCount }, { count: categoryCount }, { count: totalOrderCount }] = await Promise.all([
   supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(30),
   supabase.from('products').select('*', { count: 'exact', head: true }).eq('is_active', true),
-  supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'new'),\n  supabase.from('categories').select('*', { count: 'exact', head: true }).eq('is_active', true),\n  supabase.from('orders').select('*', { count: 'exact', head: true }),
+  supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+  supabase.from('categories').select('*', { count: 'exact', head: true }).eq('is_active', true),
+  supabase.from('orders').select('*', { count: 'exact', head: true }),
 ]);
 const formatDate = (value: string) =>
   new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
