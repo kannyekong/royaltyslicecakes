@@ -10,6 +10,11 @@ const heroImages = Array.isArray(settings.hero_image_urls) && settings.hero_imag
   : settings.hero_image_url
     ? [settings.hero_image_url]
     : [];
+const aboutImages = Array.isArray(settings.about_image_urls) && settings.about_image_urls.length
+  ? settings.about_image_urls
+  : settings.about_image_url
+    ? [settings.about_image_url]
+    : [];
 const featured = products.filter((product) => product.is_featured).slice(0, 6);
 const displayProducts = featured.length ? featured : products.slice(0, 6);
 ---
@@ -85,8 +90,21 @@ const displayProducts = featured.length ? featured : products.slice(0, 6);
           Discover the bakery →
         </a>
       </div>
-      {settings.about_image_url ? (
-        <img src={settings.about_image_url} alt="Inside the bakery" loading="lazy" />
+      {aboutImages.length ? (
+        <div class="about-carousel" data-about-carousel data-about-images={JSON.stringify(aboutImages)} aria-label="Bakery photo gallery">
+          <img src={aboutImages[0]} alt="Inside the bakery" loading="lazy" data-about-image />
+          {aboutImages.length > 1 && (
+            <>
+              <button class="about-carousel-control about-carousel-prev" type="button" data-about-prev aria-label="Previous image">‹</button>
+              <button class="about-carousel-control about-carousel-next" type="button" data-about-next aria-label="Next image">›</button>
+              <div class="about-carousel-dots" aria-label="Choose an image">
+                {aboutImages.map((_, index) => (
+                  <button type="button" class:list={['about-carousel-dot', { active: index === 0 }]} data-about-dot={index} aria-label={`Show image ${index + 1}`} aria-current={index === 0 ? 'true' : undefined}></button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       ) : (
         <div class="product-image-placeholder">Baked with care</div>
       )}
@@ -117,5 +135,32 @@ const displayProducts = featured.length ? featured : products.slice(0, 6);
       activeIndex = (activeIndex + 1) % heroImages.length;
       heroImage.src = heroImages[activeIndex];
     }, 5000);
+  }
+  const aboutCarousel = document.querySelector('[data-about-carousel]');
+  const aboutImage = aboutCarousel?.querySelector('[data-about-image]');
+  const aboutImages = aboutCarousel?.dataset.aboutImages ? JSON.parse(aboutCarousel.dataset.aboutImages) : [];
+  const aboutDots = aboutCarousel?.querySelectorAll('[data-about-dot]') ?? [];
+
+  if (aboutCarousel && aboutImage && aboutImages.length > 1) {
+    let aboutIndex = 0;
+    const showAboutImage = (nextIndex) => {
+      aboutIndex = (nextIndex + aboutImages.length) % aboutImages.length;
+      aboutImage.src = aboutImages[aboutIndex];
+      aboutDots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === aboutIndex);
+        if (index === aboutIndex) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+
+    aboutCarousel.querySelector('[data-about-prev]')?.addEventListener('click', () => showAboutImage(aboutIndex - 1));
+    aboutCarousel.querySelector('[data-about-next]')?.addEventListener('click', () => showAboutImage(aboutIndex + 1));
+    aboutDots.forEach((dot) => dot.addEventListener('click', () => showAboutImage(Number(dot.dataset.aboutDot))));
+    let aboutTimer = window.setInterval(() => showAboutImage(aboutIndex + 1), 5000);
+    aboutCarousel.addEventListener('mouseenter', () => window.clearInterval(aboutTimer));
+    aboutCarousel.addEventListener('mouseleave', () => {
+      window.clearInterval(aboutTimer);
+      aboutTimer = window.setInterval(() => showAboutImage(aboutIndex + 1), 5000);
+    });
   }
 </script>
