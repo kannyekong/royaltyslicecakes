@@ -12,7 +12,7 @@ const notificationNewOrderCount=notificationCount??0;
 const formatDate=(value:string)=>new Date(value).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Order enquiries | Royalty Slice Cakes</title><link rel="stylesheet" href="/assets/css/admin.css"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Contact form submissions | Royalty Slice Cakes</title><link rel="stylesheet" href="/assets/css/admin.css"/></head>
 <body class="admin-body">
 <header class="admin-topbar">
 <a href="/admin/" class="admin-brand" aria-label="Royalty Slice admin dashboard"><img src="/assets/images/logo.jpeg" alt="Royalty Slice Cakes & Confectionery"/><span>Royalty Slice Cakes</span></a>
@@ -22,14 +22,14 @@ const formatDate=(value:string)=>new Date(value).toLocaleString('en-NG',{dateSty
 <form action="/api/admin/logout" method="post"><button class="admin-link-button" type="submit"><LogOut size={16}/><span>Sign out</span></button></form>
 </header>
 <div class="admin-layout"><aside class="admin-sidebar">
-<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a><a href="/admin/products#add-product"><PlusCircle size={18}/><span>Add products</span></a><a href="/admin/products#catalogue"><Package size={18}/><span>Product Catalogue</span></a><a class="active" href="/admin/orders"><ClipboardList size={18}/><span>Order enquiries</span></a><a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a><a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
+<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a><a href="/admin/products#add-product"><PlusCircle size={18}/><span>Add products</span></a><a href="/admin/products#catalogue"><Package size={18}/><span>Product Catalogue</span></a><a class="active" href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a><a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a><a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
-<main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Customer submissions</p><h1>Order enquiries</h1><p>View cake and confectionery requests submitted through the website forms.</p></div></div>
+<main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Customer contact forms</p><h1>Contact form submissions</h1><p>View cake and confectionery orders and enquiries submitted through the website forms.</p></div></div>
 <div class="admin-stats admin-order-stats"><article><span>Total submissions</span><strong>{orders?.length??0}</strong></article><article><span>Awaiting attention</span><strong>{notificationNewOrderCount}</strong></article></div>
-<section class="admin-panel"><div class="admin-panel-heading"><h2>Website form submissions</h2><span>{orders?.length??0} requests</span></div>
+<section class="admin-panel"><div class="admin-panel-heading"><h2>Contact form submissions</h2><span>{orders?.length??0} requests</span></div>
 {orders?.length?<div class="admin-table-wrap"><table class="admin-table admin-orders-table"><thead><tr><th>Reference</th><th>Customer</th><th>Request</th><th>Fulfilment</th><th>Received</th><th>Status</th><th>WhatsApp</th></tr></thead><tbody>
 {orders.map(order=><tr id={`order-${order.id}`} class={order.status==='new'?'admin-order-new':''}><td><strong>{order.order_number}</strong></td><td>{order.customer_name}<small>{order.customer_phone}</small><small>{order.customer_email||'No email provided'}</small></td><td><strong>{order.product_name}</strong><small>Quantity: {order.quantity}</small><details class="admin-order-details"><summary>View form details</summary><small>Preferred date: {order.preferred_date||'Not specified'}</small><small>Delivery address: {order.delivery_address||'Collection / not applicable'}</small><small>Customer notes: {order.customer_note||'None'}</small></details></td><td>{order.fulfilment_method}</td><td>{formatDate(order.created_at)}</td><td><select data-order-status data-id={order.id} value={order.status}><option value="new">New</option><option value="contacted">Contacted</option><option value="accepted">Accepted</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td><td><span class={`status status-${order.notification_status}`}>{order.notification_status}</span>{order.notification_error&&<small title={order.notification_error}>Notification issue</small>}</td></tr>)}
-</tbody></table></div>:<p class="admin-empty">No website form submissions have been received yet.</p>}
+</tbody></table></div>:<p class="admin-empty">No contact form submissions have been received yet.</p>}
 </section></main></div>
 <script>
 document.querySelectorAll<HTMLSelectElement>('[data-order-status]').forEach(select=>select.addEventListener('change',async()=>{
