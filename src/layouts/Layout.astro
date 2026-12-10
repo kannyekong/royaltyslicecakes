@@ -54,7 +54,7 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./assets/css/site.css?v=1.8.0" />
+    <link rel="stylesheet" href="./assets/css/site.css?v=1.9.0" />
     <link rel="stylesheet" href="./assets/css/admin.css?v=1.1.0" />
     <script is:inline defer src="./assets/js/site.js?v=1.0.0"></script>
   </head>
@@ -80,33 +80,33 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
     <div class="navigation">
       <div class="wrap nav-inner">
         <nav class="desktop-nav" aria-label="Main navigation">
-          <a class="site-navigation-light" href="./index.html" aria-current={page === 'index.html' ? 'page' : undefined}>
+          <a class="site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href="./index.html" aria-current={page === 'index.html' ? 'page' : undefined}>
             Home
           </a>
           {pages.map((item) => (
-            <a class="site-navigation-light" href={`./${item.file}`} aria-current={page === item.file ? 'page' : undefined}>
+            <a class="site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href={`./${item.file}`} aria-current={page === item.file ? 'page' : undefined}>
               {item.label}
             </a>
           ))}
         </nav>
         <details class="mobile-menu" data-menu>
-          <summary class="site-navigation-light">
+          <summary class="site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;">
             Menu <span aria-hidden="true">+</span>
           </summary>
           <nav aria-label="Mobile navigation">
-            <a class="site-navigation-light" href="./index.html">Home</a>
+            <a class="site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href="./index.html">Home</a>
             {pages.map((item) => (
-              <a class="site-navigation-light" href={`./${item.file}`}>{item.label}</a>
+              <a class="site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href={`./${item.file}`}>{item.label}</a>
             ))}
           </nav>
         </details>
         {phoneHref ? (
-          <a class="nav-action site-navigation-light" href={phoneHref}>
+          <a class="nav-action site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href={phoneHref}>
             <Phone size={16} />
             Call to order
           </a>
         ) : (
-          <a class="nav-action site-navigation-light" href="./contact.html">
+          <a class="nav-action site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href="./contact.html">
             Contact us →
           </a>
         )}
