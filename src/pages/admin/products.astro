@@ -1,6 +1,5 @@
 ---
 import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut } from 'lucide-astro';
 import { getServiceClient, requireAdmin, formatNaira } from '../../lib/supabase';
 import ProductForm from '../../components/admin/ProductForm.astro';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
@@ -20,7 +19,7 @@ const [{ data: notificationOrders }, { count: notificationCount }] = await Promi
 supabaseForNotifications.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
 supabaseForNotifications.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
 ]);
-const newOrderCount = notificationCount ?? 0;
+const notificationNewOrderCount = notificationCount ?? 0;
 ---
 
 <!doctype html>
@@ -39,9 +38,9 @@ const newOrderCount = notificationCount ?? 0;
         <span>Royalty Slice Cakes</span>
       </a>
       <details class="admin-notification">
-<summary aria-label="Notifications"><Bell size={19} />{newOrderCount > 0 && <span class="admin-notification-count">{newOrderCount > 99 ? '99+' : newOrderCount}</span>}</summary>
+<summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : newOrderCount}</span>}</summary>
 <div class="admin-notification-menu">
-<div class="admin-notification-heading"><strong>New order requests</strong><span>{newOrderCount ?? 0} new</span></div>
+<div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount ?? 0} new</span></div>
 {notificationOrders?.length ? notificationOrders.map((item) => (
 <a class="admin-notification-item" href={`/admin/orders#order-${item.id}`}><span class="admin-notification-dot"></span><span><strong>{item.customer_name}</strong><small>{item.product_name} · {item.order_number}</small></span><ChevronRight size={16} /></a>
 )) : <p class="admin-notification-empty">You're all caught up.</p>}
