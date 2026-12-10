@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Users } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
@@ -23,6 +23,7 @@ const notificationNewOrderCount = newOrderCount ?? 0;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Admin dashboard</title>
+    <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg" />
     <link rel="stylesheet" href="/assets/css/admin.css" />
   </head>
   <body class="admin-body">
@@ -51,7 +52,7 @@ const notificationNewOrderCount = newOrderCount ?? 0;
       <aside class="admin-sidebar">
 <a class="active" href="/admin/"><LayoutDashboard size={18} /><span>Dashboard</span></a>
 <a href="/admin/products#add-product"><PlusCircle size={18} /><span>Add products</span></a>
-<a href="/admin/products#catalogue"><Package size={18} /><span>Product Catalogue</span></a>
+<a href="/admin/catalogue"><Package size={18} /><span>Product Catalogue</span></a>
 <a href="/admin/orders"><ClipboardList size={18} /><span>Contact forms</span></a>
 <a href="/admin/settings"><Settings size={18} /><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17} /><span>View live website</span></a>
@@ -66,12 +67,19 @@ const notificationNewOrderCount = newOrderCount ?? 0;
         </div>
         <div class="admin-stats">
           <article>
+            <span class="admin-stat-icon"><Package size={19} /></span>
             <span>Active products</span>
             <strong>{productCount ?? 0}</strong>
           </article>
           <article>
+            <span class="admin-stat-icon"><ClipboardList size={19} /></span>
             <span>New order requests</span>
             <strong>{notificationNewOrderCount ?? 0}</strong>
+          </article>
+          <article>
+            <span class="admin-stat-icon"><Users size={19} /></span>
+            <span>Customer contacts</span>
+            <strong>{totalOrderCount ?? 0}</strong>
           </article>
         </div>
         <section class="admin-panel">
