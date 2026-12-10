@@ -56,6 +56,7 @@ export async function getSiteSettings() {
     hero_title: 'A little something wonderful.',
     hero_description: 'Freshly made cakes, pastries and treats for every occasion.',
     hero_image_url: null,
+    hero_image_urls: [],
     about_text: '',
     about_image_url: null,
     instagram_url: '',
