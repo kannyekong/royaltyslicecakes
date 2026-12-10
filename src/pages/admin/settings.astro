@@ -139,12 +139,18 @@ const notificationNewOrderCount = notificationCount ?? 0;
               <textarea name="about_text" rows="5">{settings.about_text}</textarea>
             </div>
             <div>
-              <label>About section image (JPG, PNG or WebP; max 5MB)</label>
-              <input name="about_image" type="file" accept="image/jpeg,image/png,image/webp" />
-              {settings.about_image_url && (
-                <a href={settings.about_image_url} target="_blank" rel="noreferrer">
-                  View current about image
-                </a>
+              <label>About section images (JPG, PNG or WebP; max 5MB each, up to 10 images)</label>
+              <input name="about_images" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+              <p class="admin-help">Upload multiple photos for the About section carousel. Photos rotate every 5 seconds; visitors can also use the arrows or dots.</p>
+              {(settings.about_image_urls ?? (settings.about_image_url ? [settings.about_image_url] : [])).length > 0 && (
+                <div class="admin-hero-image-list">
+                  {(settings.about_image_urls ?? (settings.about_image_url ? [settings.about_image_url] : [])).map((imageUrl, index) => (
+                    <label class="admin-hero-image-item">
+                      <img src={imageUrl} alt={`About section image ${index + 1}`} />
+                      <span><input type="checkbox" name="remove_about_images" value={imageUrl} /> Remove image {index + 1}</span>
+                    </label>
+                  ))}
+                </div>
               )}
             </div>
             <h2>Social media</h2>
