@@ -1,0 +1,40 @@
+---
+import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { getServiceClient, requireAdmin } from '../../lib/supabase';
+if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
+const supabase = getServiceClient();
+const [{ data: orders }, { data: notificationOrders }, { count: notificationCount }] = await Promise.all([
+supabase.from('orders').select('*').order('created_at',{ascending:false}).limit(200),
+supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
+supabase.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
+]);
+const newOrderCount=notificationCount??0;
+const formatDate=(value:string)=>new Date(value).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Order enquiries | Royalty Slice Cakes</title><link rel="stylesheet" href="/assets/css/admin.css"/></head>
+<body class="admin-body">
+<header class="admin-topbar">
+<a href="/admin/" class="admin-brand" aria-label="Royalty Slice admin dashboard"><img src="/assets/images/logo.jpeg" alt="Royalty Slice Cakes & Confectionery"/><span>Royalty Slice Cakes</span></a>
+<details class="admin-notification"><summary aria-label="Notifications"><Bell size={19}/>{newOrderCount>0&&<span class="admin-notification-count">{newOrderCount>99?'99+':newOrderCount}</span>}</summary><div class="admin-notification-menu"><div class="admin-notification-heading"><strong>New order requests</strong><span>{newOrderCount} new</span></div>
+{notificationOrders?.length?notificationOrders.map(item=><a class="admin-notification-item" href={`/admin/orders#order-${item.id}`}><span class="admin-notification-dot"></span><span><strong>{item.customer_name}</strong><small>{item.product_name} · {item.order_number}</small></span><ChevronRight size={16}/></a>):<p class="admin-notification-empty">You're all caught up.</p>}
+<a class="admin-notification-all" href="/admin/orders">View all order activity <ArrowRight size={15}/></a></div></details>
+<form action="/api/admin/logout" method="post"><button class="admin-link-button" type="submit"><LogOut size={16}/><span>Sign out</span></button></form>
+</header>
+<div class="admin-layout"><aside class="admin-sidebar">
+<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a><a href="/admin/products#add-product"><PlusCircle size={18}/><span>Add products</span></a><a href="/admin/products#catalogue"><Package size={18}/><span>Product Catalogue</span></a><a class="active" href="/admin/orders"><ClipboardList size={18}/><span>Order enquiries</span></a><a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a><a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
+</aside>
+<main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Customer submissions</p><h1>Order enquiries</h1><p>View cake and confectionery requests submitted through the website forms.</p></div></div>
+<div class="admin-stats admin-order-stats"><article><span>Total submissions</span><strong>{orders?.length??0}</strong></article><article><span>Awaiting attention</span><strong>{newOrderCount}</strong></article></div>
+<section class="admin-panel"><div class="admin-panel-heading"><h2>Website form submissions</h2><span>{orders?.length??0} requests</span></div>
+{orders?.length?<div class="admin-table-wrap"><table class="admin-table admin-orders-table"><thead><tr><th>Reference</th><th>Customer</th><th>Request</th><th>Fulfilment</th><th>Received</th><th>Status</th><th>WhatsApp</th></tr></thead><tbody>
+{orders.map(order=><tr id={`order-${order.id}`} class={order.status==='new'?'admin-order-new':''}><td><strong>{order.order_number}</strong></td><td>{order.customer_name}<small>{order.customer_phone}</small><small>{order.customer_email||'No email provided'}</small></td><td><strong>{order.product_name}</strong><small>Quantity: {order.quantity}</small><details class="admin-order-details"><summary>View form details</summary><small>Preferred date: {order.preferred_date||'Not specified'}</small><small>Delivery address: {order.delivery_address||'Collection / not applicable'}</small><small>Customer notes: {order.customer_note||'None'}</small></details></td><td>{order.fulfilment_method}</td><td>{formatDate(order.created_at)}</td><td><select data-order-status data-id={order.id} value={order.status}><option value="new">New</option><option value="contacted">Contacted</option><option value="accepted">Accepted</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td><td><span class={`status status-${order.notification_status}`}>{order.notification_status}</span>{order.notification_error&&<small title={order.notification_error}>Notification issue</small>}</td></tr>)}
+</tbody></table></div>:<p class="admin-empty">No website form submissions have been received yet.</p>}
+</section></main></div>
+<script>
+document.querySelectorAll<HTMLSelectElement>('[data-order-status]').forEach(select=>select.addEventListener('change',async()=>{
+const response=await fetch('/api/admin/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:select.dataset.id,status:select.value})});
+if(!response.ok)alert('Could not update order status. Please refresh and try again.');
+else select.closest('tr')?.classList.toggle('admin-order-new',select.value==='new');
+}));
+</script></body></html>
