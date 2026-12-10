@@ -19,13 +19,9 @@ const displayProducts = featured.length ? featured : products.slice(0, 3);
   description="Explore cakes, pastries and freshly made treats. Send an order request online or call the bakery."
   page="index.html"
 >
-  <section class="shop-hero" data-hero-slideshow>
+  <section class="shop-hero" data-hero-slideshow data-hero-images={JSON.stringify(heroImages)}>
     {heroImages.length ? (
-      <div class="hero-slides">
-        {heroImages.map((image, slideIndex) => (
-          <img src={image} alt="Freshly made bakery treats" class:list={['hero-slide', { 'is-active': slideIndex === 0 }]} data-hero-slide aria-hidden={slideIndex === 0 ? 'false' : 'true'} loading={slideIndex === 0 ? 'eager' : 'lazy'} />
-        ))}
-      </div>
+      <img src={heroImages[0]} alt="Freshly made bakery treats" data-hero-image fetchpriority="high" />
     ) : (
       <div class="hero-placeholder">Freshly made, just for you</div>
     )}
@@ -110,16 +106,16 @@ const displayProducts = featured.length ? featured : products.slice(0, 3);
 </Layout>
 
 <script>
-  const slideshow = document.querySelector('[data-hero-slideshow]');
-  const slides = slideshow?.querySelectorAll('[data-hero-slide]');
-  if (slides && slides.length > 1) {
+  const hero = document.querySelector('[data-hero-slideshow]');
+  const heroImage = hero?.querySelector('[data-hero-image]');
+  const heroImages = hero?.dataset.heroImages ? JSON.parse(hero.dataset.heroImages) : [];
+
+  if (heroImage && heroImages.length > 1) {
     let activeIndex = 0;
+
     window.setInterval(() => {
-      slides[activeIndex].classList.remove('is-active');
-      slides[activeIndex].setAttribute('aria-hidden', 'true');
-      activeIndex = (activeIndex + 1) % slides.length;
-      slides[activeIndex].classList.add('is-active');
-      slides[activeIndex].setAttribute('aria-hidden', 'false');
+      activeIndex = (activeIndex + 1) % heroImages.length;
+      heroImage.src = heroImages[activeIndex];
     }, 5000);
   }
 </script>
