@@ -1,6 +1,5 @@
 ---
 import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
@@ -36,9 +35,9 @@ const newOrderCount = notificationCount ?? 0;
         <span>Royalty Slice Cakes</span>
       </a>
       <details class="admin-notification">
-<summary aria-label="Notifications"><Bell size={19} />{newOrderCount > 0 && <span class="admin-notification-count">{newOrderCount > 99 ? '99+' : newOrderCount}</span>}</summary>
+<summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : newOrderCount}</span>}</summary>
 <div class="admin-notification-menu">
-<div class="admin-notification-heading"><strong>New order requests</strong><span>{newOrderCount ?? 0} new</span></div>
+<div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount ?? 0} new</span></div>
 {notificationOrders?.length ? notificationOrders.map((item) => (
 <a class="admin-notification-item" href={`/admin/orders#order-${item.id}`}><span class="admin-notification-dot"></span><span><strong>{item.customer_name}</strong><small>{item.product_name} · {item.order_number}</small></span><ChevronRight size={16} /></a>
 )) : <p class="admin-notification-empty">You're all caught up.</p>}
@@ -75,7 +74,7 @@ const newOrderCount = notificationCount ?? 0;
           </article>
           <article>
             <span>New order requests</span>
-            <strong>{newOrderCount ?? 0}</strong>
+            <strong>{notificationNewOrderCount ?? 0}</strong>
           </article>
         </div>
         <section class="admin-panel">
