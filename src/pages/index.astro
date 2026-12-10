@@ -10,8 +10,8 @@ const heroImages = Array.isArray(settings.hero_image_urls) && settings.hero_imag
   : settings.hero_image_url
     ? [settings.hero_image_url]
     : [];
-const featured = products.filter((product) => product.is_featured).slice(0, 3);
-const displayProducts = featured.length ? featured : products.slice(0, 3);
+const featured = products.filter((product) => product.is_featured).slice(0, 6);
+const displayProducts = featured.length ? featured : products.slice(0, 6);
 ---
 
 <Layout
@@ -44,9 +44,9 @@ const displayProducts = featured.length ? featured : products.slice(0, 3);
   <section class="wrap section">
     <div class="section-heading">
       <div>
-        <span class="eyebrow">Made with care</span>
+        <span class="eyebrow">Made for royalty</span>
         <h2>
-          Something lovely
+          Everything lovely
           <br />
           for your table.
         </h2>
