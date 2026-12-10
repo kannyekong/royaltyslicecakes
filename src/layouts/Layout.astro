@@ -36,7 +36,7 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
     <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300&display=swap" rel="stylesheet" />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
@@ -54,7 +54,7 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./assets/css/site.css?v=1.7.0" />
+    <link rel="stylesheet" href="./assets/css/site.css?v=1.8.0" />
     <link rel="stylesheet" href="./assets/css/admin.css?v=1.1.0" />
     <script is:inline defer src="./assets/js/site.js?v=1.0.0"></script>
   </head>
@@ -80,33 +80,33 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
     <div class="navigation">
       <div class="wrap nav-inner">
         <nav class="desktop-nav" aria-label="Main navigation">
-          <a href="./index.html" aria-current={page === 'index.html' ? 'page' : undefined}>
+          <a class="site-navigation-light" href="./index.html" aria-current={page === 'index.html' ? 'page' : undefined}>
             Home
           </a>
           {pages.map((item) => (
-            <a href={`./${item.file}`} aria-current={page === item.file ? 'page' : undefined}>
+            <a class="site-navigation-light" href={`./${item.file}`} aria-current={page === item.file ? 'page' : undefined}>
               {item.label}
             </a>
           ))}
         </nav>
         <details class="mobile-menu" data-menu>
-          <summary>
+          <summary class="site-navigation-light">
             Menu <span aria-hidden="true">+</span>
           </summary>
           <nav aria-label="Mobile navigation">
-            <a href="./index.html">Home</a>
+            <a class="site-navigation-light" href="./index.html">Home</a>
             {pages.map((item) => (
-              <a href={`./${item.file}`}>{item.label}</a>
+              <a class="site-navigation-light" href={`./${item.file}`}>{item.label}</a>
             ))}
           </nav>
         </details>
         {phoneHref ? (
-          <a class="nav-action" href={phoneHref}>
+          <a class="nav-action site-navigation-light" href={phoneHref}>
             <Phone size={16} />
             Call to order
           </a>
         ) : (
-          <a class="nav-action" href="./contact.html">
+          <a class="nav-action site-navigation-light" href="./contact.html">
             Contact us →
           </a>
         )}
