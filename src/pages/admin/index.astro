@@ -12,11 +12,8 @@ const [{ data: orders }, { count: productCount }, { count: newOrderCount }, { co
 ]);
 const formatDate = (value: string) =>
   new Date(value).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
-const [{ data: notificationOrders }, { count: notificationCount }] = await Promise.all([
-supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
-supabase.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
-]);
-const newOrderCount = notificationCount ?? 0;
+const { data: notificationOrders } = await supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5);
+const notificationNewOrderCount = newOrderCount ?? 0;
 ---
 
 <!doctype html>
