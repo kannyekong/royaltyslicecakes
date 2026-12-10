@@ -29,6 +29,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Manage products</title>
+    <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg" />
     <link rel="stylesheet" href="/assets/css/admin.css" />
   </head>
   <body class="admin-body">
@@ -38,7 +39,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
         <span>Royalty Slice Cakes</span>
       </a>
       <details class="admin-notification">
-<summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : newOrderCount}</span>}</summary>
+<summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : notificationNewOrderCount}</span>}</summary>
 <div class="admin-notification-menu">
 <div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount ?? 0} new</span></div>
 {notificationOrders?.length ? notificationOrders.map((item) => (
@@ -56,8 +57,8 @@ const notificationNewOrderCount = notificationCount ?? 0;
     <div class="admin-layout">
       <aside class="admin-sidebar">
 <a href="/admin/"><LayoutDashboard size={18} /><span>Dashboard</span></a>
-<a href="/admin/products#add-product"><PlusCircle size={18} /><span>Add products</span></a>
-<a class="active" href="/admin/products#catalogue"><Package size={18} /><span>Product Catalogue</span></a>
+<a class="active" href="/admin/products"><PlusCircle size={18} /><span>Add products</span></a>
+<a href="/admin/catalogue"><Package size={18} /><span>Product Catalogue</span></a>
 <a href="/admin/orders"><ClipboardList size={18} /><span>Contact forms</span></a>
 <a href="/admin/settings"><Settings size={18} /><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17} /><span>View live website</span></a>
@@ -65,9 +66,9 @@ const notificationNewOrderCount = notificationCount ?? 0;
       <main class="admin-main">
         <div class="admin-page-heading">
           <div>
-            <p class="admin-eyebrow">Catalogue</p>
-            <h1>Products</h1>
-            <p>Add products, update prices and replace product images.</p>
+            <p class="admin-eyebrow">Product management</p>
+            <h1>Add products</h1>
+            <p>Create new cakes and confectionery listings for your website.</p>
           </div>
         </div>
         {saved && <p class="admin-success">Product saved successfully.</p>}
@@ -110,32 +111,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
         <section class="admin-panel" id="add-product">
           <h2>Add a product</h2>
           <ProductForm categories={categories ?? []} />
-        </section>
-        <section class="admin-panel" id="catalogue">
-          <div class="admin-panel-heading">
-            <h2>Product Catalogue</h2>
-            <span>{products?.length ?? 0} products</span>
-          </div>
-          {products?.length ? (
-            <div class="admin-product-list">
-              {products.map((product) => (
-                <details class="admin-product-edit">
-                  <summary>
-                    <span>{product.name}</span>
-                    <small>
-                      {product.is_active ? 'Active' : 'Archived'} ·{' '}
-                      {formatNaira(product.price_kobo, product.price_label)}
-                    </small>
-                  </summary>
-                  <ProductForm product={product} categories={categories ?? []} />
-                </details>
-              ))}
-            </div>
-          ) : (
-            <p class="admin-empty">No products have been added yet.</p>
-          )}
-        </section>
-      </main>
+        </section></main>
     </div>
   </body>
 </html>
