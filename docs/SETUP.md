@@ -26,7 +26,11 @@ values ('AUTH_USER_UUID', 'Bakery Admin', 'admin');
 
 5. Copy the Project URL, publishable key and service-role key from Project Settings > API.
 
-## 2. Configure environment variables
+## 2. Apply later database updates
+
+After the initial setup migration, run any newer SQL files in `supabase/migrations` in chronological order. The homepage slideshow update adds `hero_image_urls` to `public.site_settings`; run that migration before deploying the slideshow changes.
+
+## 3. Configure environment variables
 
 Copy `.env.example` to `.env` and set:
 
@@ -39,7 +43,7 @@ SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
 
 Keep `SUPABASE_SERVICE_ROLE_KEY` private. It must never use the `PUBLIC_` prefix and must never be sent to the browser or committed to Git.
 
-## 3. Configure WhatsApp notifications
+## 4. Configure WhatsApp notifications
 
 The site sends the bakery a WhatsApp template message after the order is successfully saved. The WhatsApp API is optional during local setup; until configured, orders still save and the dashboard displays `not_configured`.
 
@@ -62,7 +66,7 @@ WHATSAPP_API_VERSION=v22.0
 
 `WHATSAPP_ADMIN_RECIPIENT` is the bakery's WhatsApp destination number in international format, digits only. The access token and phone number ID come from Meta's WhatsApp Cloud API setup.
 
-## 4. Install and run locally
+## 5. Install and run locally
 
 Use Node.js 22.23.4 or newer.
 
@@ -73,7 +77,7 @@ npm run dev
 
 Open `http://localhost:4348`. Sign in at `/admin/login`.
 
-## 5. Deploy to Vercel
+## 6. Deploy to Vercel
 
 1. Push the project to GitHub and import it into Vercel.
 2. Add all environment variables from `.env` to the Vercel project settings.
