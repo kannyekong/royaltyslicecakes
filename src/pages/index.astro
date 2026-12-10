@@ -5,6 +5,11 @@ import { getActiveProducts } from '../lib/catalogue';
 import { getSiteSettings } from '../lib/supabase';
 const products = await getActiveProducts();
 const settings = await getSiteSettings();
+const heroImages = Array.isArray(settings.hero_image_urls) && settings.hero_image_urls.length
+  ? settings.hero_image_urls
+  : settings.hero_image_url
+    ? [settings.hero_image_url]
+    : [];
 const featured = products.filter((product) => product.is_featured).slice(0, 3);
 const displayProducts = featured.length ? featured : products.slice(0, 3);
 ---
@@ -14,9 +19,13 @@ const displayProducts = featured.length ? featured : products.slice(0, 3);
   description="Explore cakes, pastries and freshly made treats. Send an order request online or call the bakery."
   page="index.html"
 >
-  <section class="shop-hero">
-    {settings.hero_image_url ? (
-      <img src={settings.hero_image_url} alt="Freshly made bakery treats" />
+  <section class="shop-hero" data-hero-slideshow>
+    {heroImages.length ? (
+      <div class="hero-slides">
+        {heroImages.map((image, slideIndex) => (
+          <img src={image} alt="Freshly made bakery treats" class:list={['hero-slide', { 'is-active': slideIndex === 0 }]} data-hero-slide aria-hidden={slideIndex === 0 ? 'false' : 'true'} loading={slideIndex === 0 ? 'eager' : 'lazy'} />
+        ))}
+      </div>
     ) : (
       <div class="hero-placeholder">Freshly made, just for you</div>
     )}
@@ -99,3 +108,18 @@ const displayProducts = featured.length ? featured : products.slice(0, 3);
     </div>
   </section>
 </Layout>
+
+<script>
+  const slideshow = document.querySelector('[data-hero-slideshow]');
+  const slides = slideshow?.querySelectorAll('[data-hero-slide]');
+  if (slides && slides.length > 1) {
+    let activeIndex = 0;
+    window.setInterval(() => {
+      slides[activeIndex].classList.remove('is-active');
+      slides[activeIndex].setAttribute('aria-hidden', 'true');
+      activeIndex = (activeIndex + 1) % slides.length;
+      slides[activeIndex].classList.add('is-active');
+      slides[activeIndex].setAttribute('aria-hidden', 'false');
+    }, 5000);
+  }
+</script>
