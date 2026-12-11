@@ -309,3 +309,11 @@
 .admin-pagination a:hover{background:#f3e8ff}
 .admin-pagination .disabled{color:#b8b0bf}
 @media(max-width:650px){.admin-category-edit{grid-template-columns:1fr}.admin-pagination{gap:10px;flex-wrap:wrap}}
+
+/* Final admin accent: Tailwind purple-700 buttons and purple-50 stat icon circles. */
+.admin-button,.admin-link-button{border:1px solid #7e22ce!important;background:#7e22ce!important;color:#fff!important;box-shadow:0 5px 12px #7e22ce25!important}
+.admin-button:hover,.admin-link-button:hover{border-color:#6b21a8!important;background:#6b21a8!important;color:#fff!important}
+.admin-button:focus-visible,.admin-link-button:focus-visible{outline:3px solid #e9d5ff!important;outline-offset:3px}
+.admin-stat-icon{width:96px!important;height:96px!important;top:30px!important;right:30px!important;background:#faf5ff!important;border:1px solid #e9d5ff!important;color:#a855f7!important}
+.admin-stat-icon svg{width:42px!important;height:42px!important;stroke-width:2!important}
+@media(max-width:600px){.admin-stat-icon{width:72px!important;height:72px!important;top:20px!important;right:20px!important}.admin-stat-icon svg{width:34px!important;height:34px!important}}
