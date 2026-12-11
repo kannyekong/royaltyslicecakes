@@ -10,12 +10,12 @@ const settings = await getSiteSettings();
   description="Discover the story behind Royalty Slice Cakes & Confectionery, from celebration cakes to parfaits, pastries and sweet treats."
   page="/bakery"
 >
-  <PageHeading title="Our Story" intro={"At Royalty Slice Cakes & Confectionery, we believe that every celebration deserves a little sweetness, and every sweet moment deserves to be remembered. Our passion goes beyond baking cakes. It is about creating delightful experiences through food, bringing people together and adding a special touch to life's everyday moments and biggest celebrations. From beautifully crafted celebration cakes to delicious parfaits, cupcakes, pastries and other irresistible treats, every creation is made with passion, creativity and attention to detail. Whether you're planning a grand celebration, looking for the perfect gift or simply craving something sweet, we have something to make your day a little more special. We believe that the little details matter — the perfect flavour, the beautiful presentation and that first bite that leaves you wanting more. That's why we put care into everything we create, ensuring that every order delivers not just great taste, but an experience worth remembering. At Royalty Slice, we're here to make life's moments sweeter, one cake, one treat and one happy customer at a time. Because every moment deserves the Royalty Slice touch."} />
+  <PageHeading title="A little about our bakery." intro={settings.tagline} />
   <section class="wrap section two-col">
     <div class="stack">
       <span class="eyebrow">Our story</span>
       <h2>{settings.business_name}</h2>
-
+      <p>{settings.about_text || "At Royalty Slice Cakes & Confectionery, we believe that every celebration deserves a little sweetness, and every sweet moment deserves to be remembered. Our passion goes beyond baking cakes. It is about creating delightful experiences through food, bringing people together and adding a special touch to life's everyday moments and biggest celebrations. From beautifully crafted celebration cakes to delicious parfaits, cupcakes, pastries and other irresistible treats, every creation is made with passion, creativity and attention to detail. Whether you're planning a grand celebration, looking for the perfect gift or simply craving something sweet, we have something to make your day a little more special. We believe that the little details matter — the perfect flavour, the beautiful presentation and that first bite that leaves you wanting more. That's why we put care into everything we create, ensuring that every order delivers not just great taste, but an experience worth remembering. At Royalty Slice, we're here to make life's moments sweeter, one cake, one treat and one happy customer at a time. Because every moment deserves the Royalty Slice touch."}</p>
       <a class="button" href="/menu">
         Explore the menu →
       </a>
