@@ -278,6 +278,8 @@
 
 /* Restore the admin accent palette to Tailwind purple-500. */
 .admin-body{background:#fff;color:#292331}
+.admin-stat-icon{background:#f3e8ff!important;border-color:#e9d5ff!important;color:#a855f7!important}
+.admin-stats article:nth-child(2) .admin-stat-icon,.admin-stats article:nth-child(3) .admin-stat-icon{background:#f3e8ff!important;color:#a855f7!important}
 .admin-topbar,.admin-sidebar,.admin-panel,.admin-stats article,.admin-order-stats article{background:#fff;border-color:#eee}
 .admin-sidebar a:hover,.admin-sidebar a.active{background:#f3e8ff;color:#7e22ce}
 .admin-eyebrow,.admin-back,.admin-order-details summary{color:#a855f7}
