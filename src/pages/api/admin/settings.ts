@@ -76,6 +76,8 @@ export const POST: APIRoute = async (context) => {
     visitVideoUrl = uploadedVideoUrl;
   }
 
+  // Persist the uploaded video URL (or the existing URL when no replacement was uploaded).
+  record.visit_video_url = visitVideoUrl;
 
   const { error } = await supabase.from('site_settings').upsert({ id: 1, ...record });
   if (error) return context.redirect('/admin/settings?error=save', 303);
