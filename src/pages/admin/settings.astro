@@ -208,9 +208,22 @@ const publicSupabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
       if (uploadError) throw uploadError;
 
       videoUrlInput.value = signedResult.publicUrl;
+      if (uploadStatus) uploadStatus.textContent = 'Video uploaded. Saving and verifying the video URL…';
+
+      // Save the URL through a focused endpoint and verify Supabase returned the same value.
+      const saveResponse = await fetch('/api/admin/save-visit-video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videoUrl: signedResult.publicUrl }),
+      });
+      const saveResult = await saveResponse.json();
+      if (!saveResponse.ok || saveResult.visit_video_url !== signedResult.publicUrl) {
+        throw new Error(saveResult.error || 'The video uploaded, but its URL was not saved to the website settings.');
+      }
+
       videoInput.disabled = true;
-      if (uploadStatus) uploadStatus.textContent = 'Video uploaded. Saving website settings…';
-      settingsForm.submit();
+      if (uploadStatus) uploadStatus.textContent = 'Video uploaded and saved. Refreshing settings…';
+      window.location.href = '/admin/settings?saved=1';
     } catch (error) {
       if (uploadStatus) uploadStatus.textContent = error instanceof Error ? error.message : 'Video upload failed. Please try again.';
       if (submitButton) submitButton.disabled = false;
