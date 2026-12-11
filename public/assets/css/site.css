@@ -874,16 +874,60 @@ td {
 }
 
 
-/* Footer social links */
-.footer-socials{display:flex;align-items:center;gap:16px;margin-top:20px;}
-.footer-socials .social-link{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;text-decoration:none;transition:transform .2s ease,filter .2s ease;}
-.footer-socials .social-link:hover{transform:translateY(-3px);filter:brightness(1.08);}
-.footer-socials .social-link svg{width:27px;height:27px;fill:currentColor;}
-.footer-socials .social-whatsapp{color:#25D366;}
-.footer-socials .social-instagram{color:#E4405F;}
-.footer-socials .social-facebook{color:#1877F2;}
+/* Footer social icons use dedicated classes, separate from text-link styling. */
+.site-footer .footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
 
+.site-footer .footer-socials .footer-social-icon,
+.site-footer .footer-socials .footer-social-icon:link,
+.site-footer .footer-socials .footer-social-icon:visited,
+.site-footer .footer-socials .footer-social-icon:hover,
+.site-footer .footer-socials .footer-social-icon:focus,
+.site-footer .footer-socials .footer-social-icon:active {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 52px !important;
+  width: 52px !important;
+  height: 52px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+  text-decoration-thickness: 0 !important;
+  text-underline-offset: 0 !important;
+  line-height: 1 !important;
+}
 
+.site-footer .footer-socials .footer-social-icon::before,
+.site-footer .footer-socials .footer-social-icon::after {
+  content: none !important;
+  display: none !important;
+}
+
+.site-footer .footer-socials .footer-social-icon svg {
+  display: block !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+.site-footer .footer-socials .footer-social-icon--whatsapp { color: #25D366 !important; }
+.site-footer .footer-socials .footer-social-icon--instagram { color: #E4405F !important; }
+.site-footer .footer-socials .footer-social-icon--facebook { color: #1877F2 !important; }
+.site-footer .footer-socials .footer-social-icon:hover { transform: translateY(-3px); }
 
 /* Dedicated light typography for all public navigation labels. */
 body.bakery .navigation .site-navigation-light {
