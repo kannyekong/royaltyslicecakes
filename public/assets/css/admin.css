@@ -317,3 +317,10 @@
 .admin-stat-icon{width:96px!important;height:96px!important;top:30px!important;right:30px!important;background:#faf5ff!important;border:1px solid #e9d5ff!important;color:#a855f7!important}
 .admin-stat-icon svg{width:42px!important;height:42px!important;stroke-width:2!important}
 @media(max-width:600px){.admin-stat-icon{width:72px!important;height:72px!important;top:20px!important;right:20px!important}.admin-stat-icon svg{width:34px!important;height:34px!important}}
+
+/* Category management actions and destructive control. */
+.admin-category-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-category-edit{align-items:end}
+.admin-danger-button{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;box-shadow:none!important}
+.admin-danger-button:hover{background:#b91c1c!important;border-color:#b91c1c!important}
+@media(max-width:650px){.admin-category-actions{width:100%}.admin-category-actions button{flex:1}}

@@ -1069,3 +1069,11 @@ body.bakery footer.site-footer .footer-socials > .footer-social-icon--facebook {
   .nav-socials{gap:12px}
   .nav-action.nav-phone-icon svg,.nav-social-icon svg{width:27px;height:27px}
 }
+
+/* Restored, prominent Call to Order navigation button. */
+body.bakery .nav-actions .nav-call-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border:1px solid #7e22ce;border-radius:999px;background:#7e22ce;color:#fff!important;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 5px 14px rgba(126,34,206,.2);transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
+body.bakery .nav-actions .nav-call-button:hover{background:#6b21a8;border-color:#6b21a8;transform:translateY(-2px);box-shadow:0 8px 18px rgba(126,34,206,.25)}
+body.bakery .floating-whatsapp{position:fixed;z-index:1000;right:24px;bottom:24px;display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;background:#25D366;color:#fff!important;box-shadow:0 8px 24px rgba(0,0,0,.2);text-decoration:none!important;font:700 14px/1.2 'Baloo 2',sans-serif;transition:transform .2s ease,box-shadow .2s ease}
+body.bakery .floating-whatsapp svg{width:27px;height:27px;fill:currentColor}
+body.bakery .floating-whatsapp:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.24)}
+@media(max-width:600px){body.bakery .nav-actions .nav-call-button{min-height:40px;padding:8px 14px;font-size:13px}body.bakery .floating-whatsapp{right:16px;bottom:16px;padding:12px;border-radius:50%}body.bakery .floating-whatsapp span{display:none}}
