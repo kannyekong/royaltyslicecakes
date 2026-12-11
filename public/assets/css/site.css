@@ -934,3 +934,10 @@ body.bakery .site-footer .footer-socials .social-link svg {
 body.bakery .site-footer .footer-socials .social-whatsapp { color: #25D366 !important; }
 body.bakery .site-footer .footer-socials .social-instagram { color: #E4405F !important; }
 body.bakery .site-footer .footer-socials .social-facebook { color: #1877F2 !important; }
+
+
+/* Baloo 2 is the primary typeface throughout the public site. */
+body.bakery,
+body.bakery * {
+  font-family: 'Baloo 2', sans-serif !important;
+}
