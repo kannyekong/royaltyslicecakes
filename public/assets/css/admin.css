@@ -254,3 +254,23 @@
 .admin-body * {
   font-family: 'Baloo 2', sans-serif !important;
 }
+
+
+/* Standardize admin shell and card borders to the requested neutral #eee. */
+.admin-topbar,
+.admin-sidebar,
+.admin-panel,
+.admin-stats article,
+.admin-order-stats article,
+.admin-notification-menu,
+.admin-notification>summary {
+  border-color: #eee !important;
+}
+.admin-sidebar,
+.admin-topbar,
+.admin-panel,
+.admin-stats article,
+.admin-order-stats article {
+  border-width: 1px;
+  border-style: solid;
+}
