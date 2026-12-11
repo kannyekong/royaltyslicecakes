@@ -100,16 +100,14 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
             ))}
           </nav>
         </details>
-        {phoneHref ? (
-          <a class="nav-action site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href={phoneHref}>
-            <Phone size={16} />
-            Call to order
-          </a>
-        ) : (
-          <a class="nav-action site-navigation-light" style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;" href="/contact">
-            Contact us →
-          </a>
-        )}
+        <div class="nav-actions" aria-label="Contact and social media">
+          {phoneHref && <a class="nav-action nav-phone-icon" href={phoneHref} aria-label={`Call ${settings.business_name}`}><Phone size={19} /></a>}
+          <div class="nav-socials" aria-label="Social media">
+            {settings.whatsapp_number && <a class="nav-social-icon nav-social-whatsapp" href={`https://wa.me/${settings.whatsapp_number.replace(/\\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><Icon name="simple-icons:whatsapp" /></a>}
+            {settings.facebook_url && <a class="nav-social-icon nav-social-facebook" href={settings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook"><Icon name="simple-icons:facebook" /></a>}
+            {settings.instagram_url && <a class="nav-social-icon nav-social-instagram" href={settings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="simple-icons:instagram" /></a>}
+          </div>
+        </div>
       </div>
     </div>
     <main id="main" tabindex="-1">
