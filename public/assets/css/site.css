@@ -1045,3 +1045,27 @@ body.bakery footer.site-footer .footer-socials > .footer-social-icon--facebook {
 .nav-social-instagram{color:#E4405F!important}
 .nav-social-icon:hover{transform:translateY(-1px)}
 @media(max-width:760px){.nav-actions{gap:12px}.nav-socials{gap:10px}.nav-social-icon{width:22px}}
+
+/* Larger, clearly spaced navigation contact and social controls. */
+.nav-actions{display:flex;align-items:center;gap:28px;flex:0 0 auto}
+.nav-action.nav-phone-icon{display:grid;place-items:center;width:42px;height:44px;padding:0;color:var(--ink);text-decoration:none}
+.nav-action.nav-phone-icon svg{width:34px;height:34px;stroke-width:2.1}
+.nav-socials{display:flex;align-items:center;gap:22px}
+.nav-social-icon{display:grid;place-items:center;width:40px;height:44px;text-decoration:none!important;border:0!important;box-shadow:none!important}
+.nav-social-icon svg{display:block;width:34px;height:34px}
+.nav-social-whatsapp{color:#25D366!important}
+.nav-social-facebook{color:#1877F2!important}
+.nav-social-instagram{color:#E4405F!important}
+.nav-social-icon:hover,.nav-action.nav-phone-icon:hover{transform:translateY(-2px)}
+@media(max-width:760px){
+  .nav-actions{gap:18px}
+  .nav-socials{gap:16px}
+  .nav-action.nav-phone-icon{width:36px;height:40px}
+  .nav-action.nav-phone-icon svg,.nav-social-icon svg{width:30px;height:30px}
+  .nav-social-icon{width:34px;height:40px}
+}
+@media(max-width:420px){
+  .nav-actions{gap:12px}
+  .nav-socials{gap:12px}
+  .nav-action.nav-phone-icon svg,.nav-social-icon svg{width:27px;height:27px}
+}
