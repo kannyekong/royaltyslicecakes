@@ -54,7 +54,7 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./assets/css/site.css?v=1.9.0" />
+    <link rel="stylesheet" href="./assets/css/site.css?v=2.1.0" />
     <link rel="stylesheet" href="./assets/css/admin.css?v=1.1.0" />
     <script is:inline defer src="./assets/js/site.js?v=1.0.0"></script>
   </head>
@@ -149,17 +149,17 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
           {settings.opening_hours && <p>{settings.opening_hours}</p>}
           <div class="footer-socials" aria-label="Social media links">
             {settings.whatsapp_number && (
-              <a class="footer-social-icon footer-social-icon--whatsapp" href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+              <a class="footer-social-icon footer-social-icon--whatsapp" style="text-decoration:none!important;border:0!important;border-bottom:0!important" href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
                 <Icon name="simple-icons:whatsapp" />
               </a>
             )}
             {settings.instagram_url && (
-              <a class="footer-social-icon footer-social-icon--instagram" href={settings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram">
+              <a class="footer-social-icon footer-social-icon--instagram" style="text-decoration:none!important;border:0!important;border-bottom:0!important" href={settings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram">
                 <Icon name="simple-icons:instagram" />
               </a>
             )}
             {settings.facebook_url && (
-              <a class="footer-social-icon footer-social-icon--facebook" href={settings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook">
+              <a class="footer-social-icon footer-social-icon--facebook" style="text-decoration:none!important;border:0!important;border-bottom:0!important" href={settings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook">
                 <Icon name="simple-icons:facebook" />
               </a>
             )}
