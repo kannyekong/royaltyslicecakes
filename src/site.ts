@@ -1,6 +1,6 @@
 export const pages = [
-  { file: 'bakery.html', label: 'Our bakery' },
-  { file: 'menu.html', label: 'Our menu' },
-  { file: 'cakes.html', label: 'Custom cakes' },
-  { file: 'visit.html', label: 'Visit us' },
+  { file: 'bakery', label: 'Our bakery' },
+  { file: 'menu', label: 'Our menu' },
+  { file: 'cakes', label: 'Custom cakes' },
+  { file: 'visit', label: 'Visit us' },
 ];
