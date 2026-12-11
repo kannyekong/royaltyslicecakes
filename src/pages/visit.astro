@@ -9,7 +9,7 @@ const phone = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : 
 <Layout
   title="Visit us"
   description={`Find the address and opening hours for ${settings.business_name}.`}
-  page="visit.html"
+  page="/visit"
 >
   <PageHeading title="Come and say hello." intro="Find our location and plan your visit." />
   <section class="wrap section two-col">
@@ -39,7 +39,7 @@ const phone = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : 
         If you are coming to collect an order, please wait for the bakery to confirm your collection
         time.
       </p>
-      <a class="plain-link" href="./contact.html">
+      <a class="plain-link" href="/contact">
         Contact the bakery →
       </a>
     </div>
