@@ -165,7 +165,7 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
         </div>
       </div>
     </footer>
-    {settings.whatsapp_number && <a class="floating-whatsapp" href={\`https://wa.me/\${settings.whatsapp_number.replace(/\D/g, '')}\`} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp"><Icon name="simple-icons:whatsapp" /><span>Chat with us</span></a>}
+    {settings.whatsapp_number && <a class="floating-whatsapp" href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp"><Icon name="simple-icons:whatsapp" /><span>Chat with us</span></a>}
     <Viewer />
   </body>
 </html>
