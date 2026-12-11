@@ -15,14 +15,14 @@ if (slug && import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.SUPABASE_SERV
     .maybeSingle();
   product = data;
 }
-if (!custom && !product) return Astro.redirect('/menu.html');
+if (!custom && !product) return Astro.redirect('/menu');
 const productName = custom ? 'Custom cake enquiry' : product.name;
 ---
 
 <Layout
   title={custom ? 'Custom cake enquiry' : `Order ${productName}`}
   description="Send an order request to the bakery. The bakery will contact you to confirm availability and details."
-  page="order.html"
+  page="/order"
   noindex
 >
   <PageHeading
@@ -151,7 +151,7 @@ const productName = custom ? 'Custom cake enquiry' : product.name;
         <h2>Request received!</h2>
         <p data-success-message></p>
         <p class="fine">Please keep your reference number for follow-up.</p>
-        <a class="plain-link" href="./menu.html">
+        <a class="plain-link" href="./menu">
           Back to menu →
         </a>
       </div>
@@ -164,7 +164,7 @@ const productName = custom ? 'Custom cake enquiry' : product.name;
         arrangements.
       </p>
       <p>
-        Need to speak to someone now? <a href="./contact.html">Contact the bakery</a>.
+        Need to speak to someone now? <a href="/contact">Contact the bakery</a>.
       </p>
     </aside>
   </section>
