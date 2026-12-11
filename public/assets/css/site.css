@@ -1031,3 +1031,17 @@ body.bakery footer.site-footer .footer-socials > a.footer-social-icon svg {
 body.bakery footer.site-footer .footer-socials > .footer-social-icon--whatsapp { color: #25D366 !important; }
 body.bakery footer.site-footer .footer-socials > .footer-social-icon--instagram { color: #E4405F !important; }
 body.bakery footer.site-footer .footer-socials > .footer-social-icon--facebook { color: #1877F2 !important; }
+
+
+/* Compact navigation contact icon and original-colour social links. */
+.nav-actions{display:flex;align-items:center;gap:18px;flex:0 0 auto}
+.nav-phone-icon{display:grid;place-items:center;width:38px;height:38px;padding:0;color:inherit;text-decoration:none}
+.nav-phone-icon svg{width:19px;height:19px}
+.nav-socials{display:flex;align-items:center;gap:13px}
+.nav-social-icon{display:grid;place-items:center;width:24px;height:30px;text-decoration:none!important;border:0!important;box-shadow:none!important}
+.nav-social-icon svg{display:block;width:20px;height:20px}
+.nav-social-whatsapp{color:#25D366!important}
+.nav-social-facebook{color:#1877F2!important}
+.nav-social-instagram{color:#E4405F!important}
+.nav-social-icon:hover{transform:translateY(-1px)}
+@media(max-width:760px){.nav-actions{gap:12px}.nav-socials{gap:10px}.nav-social-icon{width:22px}}
