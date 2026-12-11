@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
 import { getServiceClient, requireAdmin, formatNaira } from '../../lib/supabase';
 import ProductForm from '../../components/admin/ProductForm.astro';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
@@ -30,7 +30,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
     <meta name="robots" content="noindex,nofollow" />
     <title>Manage products</title>
     <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg" />
-    <link rel="stylesheet" href="/assets/css/admin.css" />
+    <link rel="stylesheet" href="/assets/css/admin.css?v=1.2.0" />
   </head>
   <body class="admin-body">
     <header class="admin-topbar">
@@ -56,12 +56,13 @@ const notificationNewOrderCount = notificationCount ?? 0;
     </header>
     <div class="admin-layout">
       <aside class="admin-sidebar">
-<a href="/admin/"><LayoutDashboard size={18} /><span>Dashboard</span></a>
-<a class="active" href="/admin/products"><PlusCircle size={18} /><span>Add products</span></a>
-<a href="/admin/catalogue"><Package size={18} /><span>Product Catalogue</span></a>
-<a href="/admin/orders"><ClipboardList size={18} /><span>Contact forms</span></a>
-<a href="/admin/settings"><Settings size={18} /><span>Website settings</span></a>
-<a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17} /><span>View live website</span></a>
+<a  href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a>
+<a class="active" href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a>
+<a  href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
+<a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
+<a  href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
+<a  href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
+<a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
       <main class="admin-main">
         <div class="admin-page-heading">
@@ -72,42 +73,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
           </div>
         </div>
         {saved && <p class="admin-success">Product saved successfully.</p>}
-        {error === 'category_exists' && (
-          <p class="admin-alert">
-            Category already exists. Please use the existing category or choose a different name.
-          </p>
-        )}
-        {error === 'category' && (
-          <p class="admin-alert">
-            There was a problem saving the category. Check the category name and slug, then try
-            again.
-          </p>
-        )}
-        {error && !['category_exists', 'category'].includes(error) && (
-          <p class="admin-alert">
-            There was a problem saving the product ({error}). Check the details and try again.
-          </p>
-        )}
-        <section class="admin-panel">
-          <h2>Product categories</h2>
-          <form class="admin-inline-form" action="/api/admin/categories" method="post">
-            <input name="name" placeholder="New category name" required maxlength="80" />
-            <input
-              name="slug"
-              placeholder="category-slug"
-              required
-              pattern="[a-z0-9-]+"
-              maxlength="100"
-            />
-            <button class="admin-button" type="submit">
-              Add category
-            </button>
-          </form>
-          <p class="admin-help">
-            Current categories:{' '}
-            {(categories ?? []).map((category) => category.name).join(' · ') || 'No categories yet'}
-          </p>
-        </section>
+        {error && <p class="admin-alert">There was a problem saving the product ({error}). Check the details and try again.</p>}
         <section class="admin-panel" id="add-product">
           <h2>Add a product</h2>
           <ProductForm categories={categories ?? []} />

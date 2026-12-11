@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
 import { getSiteSettings, requireAdmin, getServiceClient } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const settings = await getSiteSettings();
@@ -23,7 +23,7 @@ const publicSupabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     <meta name="robots" content="noindex,nofollow" />
     <title>Website settings</title>
     <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg" />
-    <link rel="stylesheet" href="/assets/css/admin.css" />
+    <link rel="stylesheet" href="/assets/css/admin.css?v=1.2.0" />
   </head>
   <body class="admin-body">
     <header class="admin-topbar">
@@ -50,13 +50,14 @@ const publicSupabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     </header>
     <div class="admin-layout">
       <aside class="admin-sidebar">
-        <a href="/admin/"><LayoutDashboard size={18} /><span>Dashboard</span></a>
-        <a href="/admin/products#add-product"><PlusCircle size={18} /><span>Add products</span></a>
-        <a href="/admin/catalogue"><Package size={18} /><span>Product Catalogue</span></a>
-        <a href="/admin/orders"><ClipboardList size={18} /><span>Contact forms</span></a>
-        <a class="active" href="/admin/settings"><Settings size={18} /><span>Website settings</span></a>
-        <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17} /><span>View live website</span></a>
-      </aside>
+<a  href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a>
+<a  href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a>
+<a  href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
+<a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
+<a  href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
+<a class="active" href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
+<a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
+</aside>
       <main class="admin-main">
         <div class="admin-page-heading">
           <div>

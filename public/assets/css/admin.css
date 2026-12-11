@@ -274,3 +274,38 @@
   border-width: 1px;
   border-style: solid;
 }
+
+
+/* Restore the admin accent palette to Tailwind purple-500. */
+.admin-body{background:#fff;color:#292331}
+.admin-stat-icon{background:#f3e8ff!important;border-color:#e9d5ff!important;color:#a855f7!important}
+.admin-stats article:nth-child(2) .admin-stat-icon,.admin-stats article:nth-child(3) .admin-stat-icon{background:#f3e8ff!important;color:#a855f7!important}
+.admin-topbar,.admin-sidebar,.admin-panel,.admin-stats article,.admin-order-stats article{background:#fff;border-color:#eee}
+.admin-sidebar a:hover,.admin-sidebar a.active{background:#f3e8ff;color:#7e22ce}
+.admin-eyebrow,.admin-back,.admin-order-details summary{color:#a855f7}
+.admin-button{border-color:#a855f7;background:#a855f7;color:#fff;box-shadow:0 5px 12px #a855f725}
+.admin-button:hover{background:#9333ea;border-color:#9333ea}
+.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus,.admin-inline-form input:focus{border-color:#a855f7;box-shadow:0 0 0 3px #a855f725}
+.admin-checks input,.admin-hero-image-item input[type="checkbox"]{accent-color:#a855f7}
+.admin-notification>summary{border-color:#eee;background:#fff;color:#7e22ce}
+.admin-notification>summary:hover{background:#f3e8ff;color:#7e22ce}
+.admin-notification-count{background:#a855f7}
+.admin-notification-menu{border-color:#eee}
+.admin-notification-heading span,.admin-notification-all,.admin-notification-item svg{color:#9333ea}
+.admin-notification-item:hover,.admin-notification-all:hover{background:#faf5ff}
+.admin-notification-dot{background:#a855f7}
+.admin-order-new{background:#faf5ff}
+.admin-order-new td:first-child{border-left-color:#a855f7}
+.admin-form input:not([type=checkbox]),.admin-form select,.admin-form textarea,.admin-inline-form input{border-color:#eee}
+.admin-form h2{border-top-color:#eee}
+.admin-product-expanded-image{display:block;width:min(100%,420px);max-height:280px;margin:18px 0 22px;border:1px solid #eee;border-radius:14px;object-fit:contain;object-position:left center;background:#fafafa}
+.admin-category-list{display:grid;gap:14px}
+.admin-category-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:14px;padding:16px;border:1px solid #eee;border-radius:12px;background:#fff}
+.admin-category-edit>div{display:grid;gap:7px}
+.admin-category-edit label{font-size:12px;font-weight:700;color:#51465c}
+.admin-category-edit input{width:100%;min-height:42px;padding:9px 11px;border:1px solid #e8e3ee;border-radius:8px;background:#fff;color:#292331;font:13px 'Baloo 2',sans-serif}
+.admin-pagination{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:22px;padding-top:18px;border-top:1px solid #eee;color:#675b70;font-size:12px}
+.admin-pagination a{padding:9px 13px;border:1px solid #e9d5ff;border-radius:8px;color:#7e22ce;text-decoration:none;font-weight:700}
+.admin-pagination a:hover{background:#f3e8ff}
+.admin-pagination .disabled{color:#b8b0bf}
+@media(max-width:650px){.admin-category-edit{grid-template-columns:1fr}.admin-pagination{gap:10px;flex-wrap:wrap}}

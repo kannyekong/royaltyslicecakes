@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
 import { getServiceClient, requireAdmin, formatNaira } from '../../lib/supabase';
 import ProductForm from '../../components/admin/ProductForm.astro';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
@@ -18,7 +18,7 @@ const error = Astro.url.searchParams.get('error');
 <html lang="en">
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/>
-<title>Product Catalogue | Royalty Slice Cakes</title><link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg"/><link rel="stylesheet" href="/assets/css/admin.css"/>
+<title>Product Catalogue | Royalty Slice Cakes</title><link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg"/><link rel="stylesheet" href="/assets/css/admin.css?v=1.2.0"/>
 </head>
 <body class="admin-body">
 <header class="admin-topbar">
@@ -30,16 +30,17 @@ const error = Astro.url.searchParams.get('error');
 <form action="/api/admin/logout" method="post"><button class="admin-link-button" type="submit"><LogOut size={16}/><span>Sign out</span></button></form>
 </header>
 <div class="admin-layout"><aside class="admin-sidebar">
-<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a>
-<a href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a>
+<a  href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a>
+<a  href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a>
 <a class="active" href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
-<a href="/admin/orders"><ClipboardList size={18}/><span>Contact forms</span></a>
-<a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
+<a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
+<a  href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
+<a  href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
 <main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Catalogue</p><h1>Product Catalogue</h1><p>View and update the cakes and confectionery available on your website.</p></div></div>
 {saved&&<p class="admin-success">Product saved successfully.</p>}
 {error&&<p class="admin-alert">There was a problem saving the product ({error}). Check the details and try again.</p>}
 <section class="admin-panel"><div class="admin-panel-heading"><h2>Saved products</h2><span>{products?.length??0} products</span></div>
-{products?.length?<div class="admin-product-list">{products.map(product=><details class="admin-product-edit"><summary><span>{product.name}</span><small>{product.is_active?'Active':'Archived'} · {formatNaira(product.price_kobo,product.price_label)}</small></summary><ProductForm product={product} categories={categories??[]}/></details>)}</div>:<p class="admin-empty">No products have been added yet. <a href="/admin/products">Add your first product</a>.</p>}
+{products?.length?<div class="admin-product-list">{products.map(product=><details class="admin-product-edit"><summary><span>{product.name}</span><small>{product.is_active?'Active':'Archived'} · {formatNaira(product.price_kobo,product.price_label)}</small></summary>{product.image_url && <img class="admin-product-expanded-image" src={product.image_url} alt={product.image_alt || product.name} loading="lazy" />}<ProductForm product={product} categories={categories??[]}/></details>)}</div>:<p class="admin-empty">No products have been added yet. <a href="/admin/products">Add your first product</a>.</p>}
 </section></main></div></body></html>
