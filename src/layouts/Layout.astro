@@ -149,17 +149,17 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
           {settings.opening_hours && <p>{settings.opening_hours}</p>}
           <div class="footer-socials" aria-label="Social media links">
             {settings.whatsapp_number && (
-              <a class="social-link social-whatsapp" href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+              <a class="footer-social-icon footer-social-icon--whatsapp" href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
                 <Icon name="simple-icons:whatsapp" />
               </a>
             )}
             {settings.instagram_url && (
-              <a class="social-link social-instagram" href={settings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram">
+              <a class="footer-social-icon footer-social-icon--instagram" href={settings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram">
                 <Icon name="simple-icons:instagram" />
               </a>
             )}
             {settings.facebook_url && (
-              <a class="social-link social-facebook" href={settings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook">
+              <a class="footer-social-icon footer-social-icon--facebook" href={settings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook">
                 <Icon name="simple-icons:facebook" />
               </a>
             )}
