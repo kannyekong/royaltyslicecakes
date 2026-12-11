@@ -893,3 +893,51 @@ body.bakery .navigation .site-navigation-light {
   font-weight: 300 !important;
   letter-spacing: 0 !important;
 }
+
+
+/* Footer social links: suppress inherited underline decoration and size brand marks clearly. */
+body.bakery .site-footer .footer-socials .social-link,
+body.bakery .site-footer .footer-socials .social-link:link,
+body.bakery .site-footer .footer-socials .social-link:visited,
+body.bakery .site-footer .footer-socials .social-link:hover,
+body.bakery .site-footer .footer-socials .social-link:focus,
+body.bakery .site-footer .footer-socials .social-link:active {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 52px !important;
+  height: 52px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+  text-decoration-thickness: 0 !important;
+}
+body.bakery .site-footer .footer-socials .social-link::before,
+body.bakery .site-footer .footer-socials .social-link::after {
+  content: none !important;
+  display: none !important;
+}
+body.bakery .site-footer .footer-socials .social-link svg {
+  display: block !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+body.bakery .site-footer .footer-socials .social-whatsapp { color: #25D366 !important; }
+body.bakery .site-footer .footer-socials .social-instagram { color: #E4405F !important; }
+body.bakery .site-footer .footer-socials .social-facebook { color: #1877F2 !important; }
+
+
+/* Baloo 2 is the primary typeface throughout the public site. */
+body.bakery,
+body.bakery * {
+  font-family: 'Baloo 2', sans-serif !important;
+}

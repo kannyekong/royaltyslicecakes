@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap');
 /* Public order form additions */
 .product-image-placeholder,.hero-placeholder{display:flex;align-items:center;justify-content:center;min-height:270px;background:var(--soft);color:var(--ink);font-family:Display,Georgia,serif;font-size:1.6rem;text-align:center;padding:25px}
 .hero-placeholder{height:100%;font-size:clamp(2rem,5vw,4rem);color:#fff;background:linear-gradient(135deg,#263c4a,#718b83)}
@@ -246,4 +246,11 @@
 @media (max-width: 600px) {
   .admin-hero-image-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .admin-hero-image-item img { height: 105px; min-height: 105px; max-height: 105px; }
+}
+
+
+/* Use Baloo 2 consistently across the administration interface. */
+.admin-body,
+.admin-body * {
+  font-family: 'Baloo 2', sans-serif !important;
 }
