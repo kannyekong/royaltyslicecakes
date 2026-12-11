@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
@@ -26,7 +26,13 @@ const formatDate=(value:string)=>new Date(value).toLocaleString('en-NG',{dateSty
 <form action="/api/admin/logout" method="post"><button class="admin-link-button" type="submit"><LogOut size={16}/><span>Sign out</span></button></form>
 </header>
 <div class="admin-layout"><aside class="admin-sidebar">
-<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a><a href="/admin/products#add-product"><PlusCircle size={18}/><span>Add products</span></a><a href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a><a class="active" href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a><a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a><a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
+<a  href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a>
+<a href="/admin/products#add-product"><PlusCircle size={18}/><span>Add products</span></a>
+<a href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
+<a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
+<a class="active" href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
+<a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
+<a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
 <main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Customer contact forms</p><h1>Contact form submissions</h1><p>View cake and confectionery orders and enquiries submitted through the website forms.</p></div></div>
 <div class="admin-stats admin-order-stats"><article><span>Total submissions</span><strong>{orderTotal??0}</strong></article><article><span>Awaiting attention</span><strong>{notificationNewOrderCount}</strong></article></div>
