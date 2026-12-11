@@ -7,8 +7,8 @@ const saved = Astro.url.searchParams.get('saved');
 const error = Astro.url.searchParams.get('error');
 const supabaseForNotifications = getServiceClient();
 const [{ data: notificationOrders }, { count: notificationCount }] = await Promise.all([
-supabaseForNotifications.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
-supabaseForNotifications.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
+  supabaseForNotifications.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
+  supabaseForNotifications.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
 ]);
 const notificationNewOrderCount = notificationCount ?? 0;
 ---
@@ -30,14 +30,15 @@ const notificationNewOrderCount = notificationCount ?? 0;
         <span>Royalty Slice Cakes</span>
       </a>
       <details class="admin-notification">
-<summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : notificationNewOrderCount}</span>}</summary>
-<div class="admin-notification-menu">
-<div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount ?? 0} new</span></div>
-{notificationOrders?.length ? notificationOrders.map((item) => (
-<a class="admin-notification-item" href={`/admin/orders#order-${item.id}`}><span class="admin-notification-dot"></span><span><strong>{item.customer_name}</strong><small>{item.product_name} · {item.order_number}</small></span><ChevronRight size={16} /></a>
-)) : <p class="admin-notification-empty">You're all caught up.</p>}
-<a class="admin-notification-all" href="/admin/orders">View all order activity <ArrowRight size={15} /></a>
-</div></details>
+        <summary aria-label="Notifications"><Bell size={19} />{notificationNewOrderCount > 0 && <span class="admin-notification-count">{notificationNewOrderCount > 99 ? '99+' : notificationNewOrderCount}</span>}</summary>
+        <div class="admin-notification-menu">
+          <div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount ?? 0} new</span></div>
+          {notificationOrders?.length ? notificationOrders.map((item) => (
+            <a class="admin-notification-item" href={`/admin/orders#order-${item.id}`}><span class="admin-notification-dot"></span><span><strong>{item.customer_name}</strong><small>{item.product_name} · {item.order_number}</small></span><ChevronRight size={16} /></a>
+          )) : <p class="admin-notification-empty">You're all caught up.</p>}
+          <a class="admin-notification-all" href="/admin/orders">View all order activity <ArrowRight size={15} /></a>
+        </div>
+      </details>
       <form action="/api/admin/logout" method="post">
         <button class="admin-link-button" type="submit">
           <LogOut size={16} strokeWidth={2} />
@@ -47,13 +48,13 @@ const notificationNewOrderCount = notificationCount ?? 0;
     </header>
     <div class="admin-layout">
       <aside class="admin-sidebar">
-<a href="/admin/"><LayoutDashboard size={18} /><span>Dashboard</span></a>
-<a href="/admin/products#add-product"><PlusCircle size={18} /><span>Add products</span></a>
-<a href="/admin/catalogue"><Package size={18} /><span>Product Catalogue</span></a>
-<a href="/admin/orders"><ClipboardList size={18} /><span>Contact forms</span></a>
-<a class="active" href="/admin/settings"><Settings size={18} /><span>Website settings</span></a>
-<a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17} /><span>View live website</span></a>
-</aside>
+        <a href="/admin/"><LayoutDashboard size={18} /><span>Dashboard</span></a>
+        <a href="/admin/products#add-product"><PlusCircle size={18} /><span>Add products</span></a>
+        <a href="/admin/catalogue"><Package size={18} /><span>Product Catalogue</span></a>
+        <a href="/admin/orders"><ClipboardList size={18} /><span>Contact forms</span></a>
+        <a class="active" href="/admin/settings"><Settings size={18} /><span>Website settings</span></a>
+        <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17} /><span>View live website</span></a>
+      </aside>
       <main class="admin-main">
         <div class="admin-page-heading">
           <div>
@@ -65,60 +66,24 @@ const notificationNewOrderCount = notificationCount ?? 0;
         {saved && <p class="admin-success">Website settings saved.</p>}
         {error && <p class="admin-alert">There was a problem saving settings ({error}).</p>}
         <section class="admin-panel">
-          <form
-            class="admin-form"
-            action="/api/admin/settings"
-            method="post"
-            enctype="multipart/form-data"
-          >
+          <form class="admin-form" action="/api/admin/settings" method="post" enctype="multipart/form-data">
             <h2>Business information</h2>
             <div class="admin-form-grid">
-              <div>
-                <label>Business name</label>
-                <input name="business_name" required value={settings.business_name} />
-              </div>
-              <div>
-                <label>Tagline</label>
-                <input name="tagline" value={settings.tagline} />
-              </div>
+              <div><label>Business name</label><input name="business_name" required value={settings.business_name} /></div>
+              <div><label>Tagline</label><input name="tagline" value={settings.tagline} /></div>
             </div>
             <div class="admin-form-grid">
-              <div>
-                <label>Phone number</label>
-                <input name="phone" value={settings.phone} />
-              </div>
-              <div>
-                <label>WhatsApp number (international format)</label>
-                <input
-                  name="whatsapp_number"
-                  value={settings.whatsapp_number}
-                  placeholder="2348012345678"
-                />
-              </div>
+              <div><label>Phone number</label><input name="phone" value={settings.phone} /></div>
+              <div><label>WhatsApp number (international format)</label><input name="whatsapp_number" value={settings.whatsapp_number} placeholder="2348012345678" /></div>
             </div>
             <div class="admin-form-grid">
-              <div>
-                <label>Email address</label>
-                <input name="email" type="email" value={settings.email} />
-              </div>
-              <div>
-                <label>Opening hours</label>
-                <input name="opening_hours" value={settings.opening_hours} />
-              </div>
+              <div><label>Email address</label><input name="email" type="email" value={settings.email} /></div>
+              <div><label>Opening hours</label><input name="opening_hours" value={settings.opening_hours} /></div>
             </div>
-            <div>
-              <label>Business address</label>
-              <textarea name="address" rows="2">{settings.address}</textarea>
-            </div>
+            <div><label>Business address</label><textarea name="address" rows="2">{settings.address}</textarea></div>
             <h2>Homepage</h2>
-            <div>
-              <label>Hero heading</label>
-              <input name="hero_title" value={settings.hero_title} />
-            </div>
-            <div>
-              <label>Hero description</label>
-              <textarea name="hero_description" rows="3">{settings.hero_description}</textarea>
-            </div>
+            <div><label>Hero heading</label><input name="hero_title" value={settings.hero_title} /></div>
+            <div><label>Hero description</label><textarea name="hero_description" rows="3">{settings.hero_description}</textarea></div>
             <div>
               <label>Homepage hero images (JPG, PNG or WebP; max 5MB each, up to 10 images)</label>
               <input name="hero_images" type="file" accept="image/jpeg,image/png,image/webp" multiple />
@@ -134,10 +99,7 @@ const notificationNewOrderCount = notificationCount ?? 0;
                 </div>
               )}
             </div>
-            <div>
-              <label>About section text</label>
-              <textarea name="about_text" rows="5">{settings.about_text}</textarea>
-            </div>
+            <div><label>About section text</label><textarea name="about_text" rows="5">{settings.about_text}</textarea></div>
             <div>
               <label>About section images (JPG, PNG or WebP; max 5MB each, up to 10 images)</label>
               <input name="about_images" type="file" accept="image/jpeg,image/png,image/webp" multiple />
@@ -153,23 +115,48 @@ const notificationNewOrderCount = notificationCount ?? 0;
                 </div>
               )}
             </div>
+            <h2>Visit page</h2>
+            <div>
+              <label>Store location video (MP4 or WebM, max 50MB)</label>
+              <input name="visit_video" type="file" accept="video/mp4,video/webm" />
+              <p class="admin-help">The video will autoplay muted, loop continuously and display controls for visitors.</p>
+              {settings.visit_video_url && (
+                <div class="admin-visit-video-preview">
+                  <video src={settings.visit_video_url} controls muted playsinline preload="metadata"></video>
+                  <label><input type="checkbox" name="remove_visit_video" value="1" /> Remove current store location video</label>
+                </div>
+              )}
+            </div>
             <h2>Social media</h2>
             <div class="admin-form-grid">
-              <div>
-                <label>Instagram URL</label>
-                <input name="instagram_url" type="url" value={settings.instagram_url} />
-              </div>
-              <div>
-                <label>Facebook URL</label>
-                <input name="facebook_url" type="url" value={settings.facebook_url} />
-              </div>
+              <div><label>Instagram URL</label><input name="instagram_url" type="url" value={settings.instagram_url} /></div>
+              <div><label>Facebook URL</label><input name="facebook_url" type="url" value={settings.facebook_url} /></div>
             </div>
-            <button class="admin-button" type="submit">
-              Save website settings
-            </button>
+            <button class="admin-button" type="submit">Save website settings</button>
           </form>
         </section>
       </main>
     </div>
   </body>
 </html>
+
+<style>
+  .admin-visit-video-preview {
+    display: grid;
+    gap: 12px;
+    max-width: 560px;
+    margin-top: 16px;
+  }
+  .admin-visit-video-preview video {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    background: #17232b;
+    object-fit: contain;
+  }
+  .admin-visit-video-preview label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
