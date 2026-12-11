@@ -66,23 +66,16 @@ export const POST: APIRoute = async (context) => {
 
   let visitVideoUrl: string | null = currentSettings?.visit_video_url ?? null;
   if (form.get('remove_visit_video') === '1') visitVideoUrl = null;
-  const videoFiles = form.getAll('visit_video').filter((file): file is File => file instanceof File && file.size > 0);
-  if (videoFiles.length > 1) return context.redirect('/admin/settings?error=video', 303);
-  if (videoFiles.length) {
-    const file = videoFiles[0];
-    if (!['video/mp4', 'video/webm'].includes(file.type) || file.size > 50 * 1024 * 1024) {
+
+  const uploadedVideoUrl = String(form.get('visit_video_url') ?? '').trim();
+  if (uploadedVideoUrl) {
+    const expectedPrefix = `${import.meta.env.PUBLIC_SUPABASE_URL}/storage/v1/object/public/site-images/visit_video/`;
+    if (!uploadedVideoUrl.startsWith(expectedPrefix)) {
       return context.redirect('/admin/settings?error=video', 303);
     }
-    const extension = file.type === 'video/webm' ? 'webm' : 'mp4';
-    const path = `visit_video/${crypto.randomUUID()}.${extension}`;
-    const { error } = await supabase.storage.from('site-images').upload(path, file, {
-      contentType: file.type,
-      upsert: false,
-    });
-    if (error) return context.redirect('/admin/settings?error=upload', 303);
-    visitVideoUrl = supabase.storage.from('site-images').getPublicUrl(path).data.publicUrl;
+    visitVideoUrl = uploadedVideoUrl;
   }
-  record.visit_video_url = visitVideoUrl;
+
 
   const { error } = await supabase.from('site_settings').upsert({ id: 1, ...record });
   if (error) return context.redirect('/admin/settings?error=save', 303);
