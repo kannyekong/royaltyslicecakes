@@ -173,7 +173,11 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 
   // Display the server-confirmed settings result through React Toastify.
   const settingsUrl = new URL(window.location.href);
-  const adminToast = (message: string, type: string = 'info') => window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message, type } }));
+  const adminToast = (message: string, type: string = 'info') => {
+    const queueWindow = window as Window & { __adminToastQueue?: Array<{ message: string; type: string }> };
+    queueWindow.__adminToastQueue = queueWindow.__adminToastQueue ?? [];
+    queueWindow.__adminToastQueue.push({ message, type });
+  };
   if (settingsUrl.searchParams.get('saved') === '1') {
     adminToast('Website settings saved.', 'success');
     settingsUrl.searchParams.delete('saved');
