@@ -20,6 +20,7 @@ supabaseForNotifications.from('orders').select('id,order_number,customer_name,pr
 supabaseForNotifications.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
 ]);
 const notificationNewOrderCount = notificationCount ?? 0;
+import AdminFeedback from '../../components/admin/AdminFeedback';
 ---
 
 <!doctype html>
@@ -72,12 +73,12 @@ const notificationNewOrderCount = notificationCount ?? 0;
             <p>Create new cakes and confectionery listings for your website.</p>
           </div>
         </div>
-        {saved && <p class="admin-success">Product saved successfully.</p>}
-        {error && <p class="admin-alert">There was a problem saving the product ({error}). Check the details and try again.</p>}
+        
+        
         <section class="admin-panel" id="add-product">
           <h2>Add a product</h2>
           <ProductForm categories={categories ?? []} />
         </section></main>
     </div>
-  </body>
+  <AdminFeedback client:load initialMessage={saved ? "Product saved successfully." : error ? "There was a problem saving the product. Check the details and try again." : ""} initialType={saved ? "success" : error ? "error" : "info"} /></body>
 </html>
