@@ -13,6 +13,7 @@ const [{ data: products }, { data: categories }, { data: notificationOrders }, {
 const notificationNewOrderCount = notificationCount ?? 0;
 const saved = Astro.url.searchParams.get('saved');
 const error = Astro.url.searchParams.get('error');
+import AdminFeedback from '../../components/admin/AdminFeedback';
 ---
 <!doctype html>
 <html lang="en">
@@ -39,8 +40,8 @@ const error = Astro.url.searchParams.get('error');
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
 <main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Catalogue</p><h1>Product Catalogue</h1><p>View and update the cakes and confectionery available on your website.</p></div></div>
-{saved&&<p class="admin-success">Product saved successfully.</p>}
-{error&&<p class="admin-alert">There was a problem saving the product ({error}). Check the details and try again.</p>}
+
+
 <section class="admin-panel"><div class="admin-panel-heading"><h2>Saved products</h2><span>{products?.length??0} products</span></div>
 {products?.length?<div class="admin-product-list">{products.map(product=><details class="admin-product-edit"><summary><span>{product.name}</span><small>{product.is_active?'Active':'Archived'} · {formatNaira(product.price_kobo,product.price_label)}</small></summary>{product.image_url && <img class="admin-product-expanded-image" src={product.image_url} alt={product.image_alt || product.name} loading="lazy" />}<ProductForm product={product} categories={categories??[]}/></details>)}</div>:<p class="admin-empty">No products have been added yet. <a href="/admin/products">Add your first product</a>.</p>}
-</section></main></div></body></html>
+</section></main></div><AdminFeedback client:load initialMessage={saved ? "Product saved successfully." : error ? "There was a problem saving the product. Check the details and try again." : ""} initialType={saved ? "success" : error ? "error" : "info"} /></body></html>
