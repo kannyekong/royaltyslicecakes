@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getServiceClient } from '../../lib/supabase';
 import { sendTelegramOrderNotice } from '../../lib/telegram';
 
-/** Save an order enquiry first, then attempt the WhatsApp notification without losing the order on notification failure. */
+/** Save an order enquiry first, then attempt the Telegram notification without losing the order on notification failure. */
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
@@ -104,7 +104,7 @@ export const POST: APIRoute = async ({ request }) => {
       notice = {
         status: 'failed' as const,
         messageId: null,
-        error: error instanceof Error ? error.message : 'WhatsApp notification failed.',
+        error: error instanceof Error ? error.message : 'Telegram notification failed.',
       };
     }
 
