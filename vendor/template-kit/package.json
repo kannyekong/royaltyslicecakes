@@ -1,0 +1,15 @@
+{
+  "name": "@freecss/template-kit",
+  "version": "1.0.1",
+  "type": "module",
+  "private": true,
+  "description": "Portable Astro foundations for independent static website templates",
+  "exports": {
+    "./components/*": "./components/*",
+    "./styles/*": "./styles/*",
+    "./runtime/*": "./runtime/*"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.4"
+  }
+}

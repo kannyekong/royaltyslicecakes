@@ -1,0 +1,92 @@
+---
+interface Props {
+  categories: any[];
+  product?: any;
+}
+const { categories, product } = Astro.props as Props;
+---
+
+<form class="admin-form" action="/api/admin/products" method="post" enctype="multipart/form-data">
+  {product && <input type="hidden" name="id" value={product.id} />}
+  <input type="hidden" name="existingImageUrl" value={product?.image_url ?? ''} />
+  <div class="admin-form-grid">
+    <div>
+      <label>Product name *</label>
+      <input name="name" required maxlength="120" value={product?.name ?? ''} />
+    </div>
+    <div>
+      <label>URL slug *</label>
+      <input
+        name="slug"
+        required
+        maxlength="140"
+        pattern="[a-z0-9-]+"
+        value={product?.slug ?? ''}
+        placeholder="e.g. chocolate-cake"
+      />
+    </div>
+  </div>
+  <div class="admin-form-grid">
+    <div>
+      <label>Price in naira</label>
+      <input
+        name="priceNaira"
+        type="number"
+        min="0"
+        step="0.01"
+        value={product?.price_kobo != null ? (product.price_kobo / 100).toFixed(2) : ''}
+        placeholder="Leave blank if quote only"
+      />
+    </div>
+    <div>
+      <label>Price label (optional)</label>
+      <input name="priceLabel" value={product?.price_label ?? ''} placeholder="e.g. From ₦25,000" />
+    </div>
+  </div>
+  <div>
+    <label>Category</label>
+    <select name="categoryId">
+      <option value="">Choose category</option>
+      {categories.map((category) => (
+        <option value={category.id} selected={product?.category_id === category.id}>
+          {category.name}
+        </option>
+      ))}
+    </select>
+  </div>
+  <div>
+    <label>Short description</label>
+    <input name="shortDescription" maxlength="240" value={product?.short_description ?? ''} />
+  </div>
+  <div>
+    <label>Full description</label>
+    <textarea name="description" rows="3">{product?.description ?? ''}</textarea>
+  </div>
+  <div class="admin-form-grid">
+    <div>
+      <label>Product image (JPG, PNG or WebP; max 5MB)</label>
+      <input name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+    </div>
+    <div>
+      <label>Image description (alt text)</label>
+      <input name="imageAlt" maxlength="200" value={product?.image_alt ?? ''} />
+    </div>
+  </div>
+  <div class="admin-checks">
+    <label>
+      <input type="checkbox" name="isFeatured" checked={product?.is_featured ?? false} /> Feature on
+      homepage
+    </label>
+    <label>
+      <input type="checkbox" name="isAvailable" checked={product?.is_available ?? true} /> Available
+      to order
+    </label>
+    <label>
+      <input type="checkbox" name="isActive" checked={product?.is_active ?? true} /> Visible on
+      website
+    </label>
+  </div>
+  <button class="admin-button" type="submit">
+    {product ? 'Save changes' : 'Add product'}
+  </button>
+</form>

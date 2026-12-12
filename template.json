@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "slug": "first-light-bakery",
+  "name": "Bakery Website Starter",
+  "version": "1.0.0",
+  "category": "Bakery",
+  "author": "Free CSS Templates",
+  "license": "MIT",
+  "description": "An Astro bakery catalogue and enquiry-order website with a secure admin dashboard and WhatsApp order notifications.",
+  "pages": [
+    {
+      "path": "index.html",
+      "title": "Home",
+      "indexable": true
+    },
+    {
+      "path": "bakery.html",
+      "title": "Our bakery",
+      "indexable": true
+    },
+    {
+      "path": "menu.html",
+      "title": "Our menu",
+      "indexable": true
+    },
+    {
+      "path": "cakes.html",
+      "title": "Custom cakes",
+      "indexable": true
+    },
+    {
+      "path": "visit.html",
+      "title": "Visit us",
+      "indexable": true
+    },
+    {
+      "path": "food-information.html",
+      "title": "Food information",
+      "indexable": true
+    },
+    {
+      "path": "contact.html",
+      "title": "Contact",
+      "indexable": true
+    },
+    {
+      "path": "404.html",
+      "title": "404",
+      "indexable": false
+    }
+  ],
+  "stack": {
+    "generator": "Astro 7.4.4",
+    "styling": "Plain CSS",
+    "javascript": "Vanilla JavaScript"
+  },
+  "features": [
+    "Editable product catalogue",
+    "Admin-managed website content and images",
+    "Order request form on every product",
+    "Custom cake enquiry form",
+    "Admin order dashboard",
+    "WhatsApp order notifications",
+    "Delivery and store collection request options",
+    "No payment gateway or customer accounts"
+  ],
+  "contact": {
+    "mode": "saved-order-enquiry",
+    "backendIncluded": true,
+    "notification": "WhatsApp Cloud API"
+  },
+  "downloads": [
+    "html",
+    "astro"
+  ],
+  "assetsLicense": "Original code/logo/writing: MIT. Photos: Pexels License. Fonts: SIL OFL. See ASSETS.md.",
+  "requirements": {
+    "html": "Any static host; configure HTTP 404 handling. No Node/build required.",
+    "astro": "Node.js >=22.23.4; npm >=9.6.5."
+  }
+}

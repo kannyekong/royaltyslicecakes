@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import { getSiteSettings } from '../lib/supabase';
+const settings = await getSiteSettings();
+const phone = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : null;
+const whatsapp = settings.whatsapp_number
+  ? `https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`
+  : null;
+---
+
+<Layout
+  title="Contact the bakery"
+  description="Call or message the bakery about products, custom cakes and order enquiries."
+  page="/contact"
+>
+  <PageHeading
+    title="We would love to hear from you."
+    intro="Call or message us about products, custom cakes and order requests."
+  />
+  <section class="wrap section detail-layout">
+    <div class="stack">
+      {phone && (
+        <p>
+          <strong>Phone</strong>
+          <br />
+          <a class="button" href={phone}>
+            {settings.phone} · Call the bakery
+          </a>
+        </p>
+      )}
+      {whatsapp && (
+        <p>
+          <strong>WhatsApp</strong>
+          <br />
+          <a class="button" href={whatsapp} target="_blank" rel="noreferrer">
+            Chat with us on WhatsApp →
+          </a>
+        </p>
+      )}
+      {settings.email && (
+        <p>
+          <strong>Email</strong>
+          <br />
+          <a href={`mailto:${settings.email}`}>{settings.email}</a>
+        </p>
+      )}
+      {settings.address && (
+        <p>
+          <strong>Address</strong>
+          <br />
+          {settings.address}
+        </p>
+      )}
+      {settings.opening_hours && (
+        <p>
+          <strong>Opening hours</strong>
+          <br />
+          {settings.opening_hours}
+        </p>
+      )}
+    </div>
+    <aside class="detail-aside stack">
+      <h2>Placing an order?</h2>
+      <p>
+        Choose an item from our menu and use its Order Now button to send your request. The bakery
+        will contact you to confirm availability and final details.
+      </p>
+      <a class="plain-link" href="/menu">
+        Browse our menu →
+      </a>
+    </aside>
+  </section>
+</Layout>

@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeading from '../components/PageHeading.astro';
+import { getSiteSettings } from '../lib/supabase';
+const settings = await getSiteSettings();
+---
+
+<Layout
+  title="Food information"
+  description="Contact the bakery for current ingredient and allergen information."
+  page="/food-information"
+>
+  <PageHeading
+    title="Food information."
+    intro="We want you to have the information you need before placing an order."
+  />
+  <section class="wrap section narrow stack">
+    <h2>Ingredients and allergens</h2>
+    <p>
+      Please contact {settings.business_name} for current, product-specific ingredient and allergen
+      information before ordering. Recipes, suppliers and preparation arrangements may change.
+    </p>
+    <p>
+      If you have a dietary requirement, speak with the bakery directly so the team can explain what
+      it can and cannot accommodate.
+    </p>
+    <h2>Order confirmation</h2>
+    <p>
+      Submitting an order form sends a request only. The bakery will confirm availability, final
+      pricing, fulfilment arrangements and any relevant product information directly with you.
+    </p>
+    <a class="button" href="./contact.html">
+      Contact the bakery →
+    </a>
+  </section>
+</Layout>
