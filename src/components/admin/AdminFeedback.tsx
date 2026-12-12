@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+type AdminFeedbackProps = { initialMessage?: string; initialType?: 'success' | 'error' | 'info' | 'warning' };
 type ConfirmPayload = { message: string; title?: string; confirmLabel?: string; cancelLabel?: string; resolve: (value: boolean) => void };
 
 /** Connect global admin events to React Toastify and the reusable confirmation modal. */
-export default function AdminFeedback() {
+export default function AdminFeedback({ initialMessage, initialType = 'info' }: AdminFeedbackProps) {
   const [confirmation, setConfirmation] = useState<ConfirmPayload | null>(null);
   const resolver = useRef<((value: boolean) => void) | null>(null);
 
