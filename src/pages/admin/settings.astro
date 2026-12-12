@@ -143,7 +143,7 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
         </section>
       </main>
     </div>
-  <AdminFeedback client:load />
+  <AdminFeedback client:load initialMessage={saved === "1" ? "Website settings saved." : error ? "There was a problem saving website settings. Please review your changes and try again." : ""} initialType={saved === "1" ? "success" : error ? "error" : "info"} />
   </body>
 </html>
 
@@ -170,23 +170,6 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 
 <script>
   import { createClient } from '@supabase/supabase-js';
-
-  // Display the server-confirmed settings result through React Toastify.
-  const settingsUrl = new URL(window.location.href);
-  const adminToast = (message: string, type: string = 'info') => {
-    const queueWindow = window as Window & { __adminToastQueue?: Array<{ message: string; type: string }> };
-    queueWindow.__adminToastQueue = queueWindow.__adminToastQueue ?? [];
-    queueWindow.__adminToastQueue.push({ message, type });
-  };
-  if (settingsUrl.searchParams.get('saved') === '1') {
-    adminToast('Website settings saved.', 'success');
-    settingsUrl.searchParams.delete('saved');
-    window.history.replaceState({}, '', settingsUrl);
-  } else if (settingsUrl.searchParams.has('error')) {
-    adminToast('There was a problem saving website settings. Please review your changes and try again.', 'error');
-    settingsUrl.searchParams.delete('error');
-    window.history.replaceState({}, '', settingsUrl);
-  }
 
   // Upload the large video directly to Supabase so it never passes through a Vercel function payload.
   const settingsForm = document.querySelector('.admin-form');
