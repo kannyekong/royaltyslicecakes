@@ -883,7 +883,7 @@ body.bakery .header-socials {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(14px, 2vw, 24px);
+  gap: 8px;
   flex: 0 0 auto;
 }
 
@@ -891,8 +891,8 @@ body.bakery .header-social-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 44px;
+  width: 32px;
+  height: 34px;
   padding: 0;
   border: 0 !important;
   border-bottom: 0 !important;
@@ -907,8 +907,8 @@ body.bakery .header-social-icon {
 
 body.bakery .header-social-icon svg {
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 23px;
+  height: 23px;
   max-width: none;
   flex: 0 0 auto;
 }
@@ -980,7 +980,7 @@ body.bakery .site-footer .footer-socials {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 10px;
   margin-top: 24px;
 }
 
@@ -988,8 +988,8 @@ body.bakery .site-footer .footer-social-icon {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 44px !important;
-  height: 44px !important;
+  width: 34px !important;
+  height: 34px !important;
   padding: 0 !important;
   border: 0 !important;
   border-bottom: 0 !important;
@@ -1000,8 +1000,8 @@ body.bakery .site-footer .footer-social-icon {
 
 body.bakery .site-footer .footer-social-icon svg {
   display: block !important;
-  width: 32px !important;
-  height: 32px !important;
+  width: 24px !important;
+  height: 24px !important;
   fill: currentColor !important;
 }
 
@@ -1010,9 +1010,9 @@ body.bakery .site-footer .footer-social-icon--instagram { color: #e4405f !import
 body.bakery .site-footer .footer-social-icon--facebook { color: #1877f2 !important; }
 
 @media (max-width: 760px) {
-  body.bakery .header-socials { gap: 12px; }
-  body.bakery .header-social-icon { width: 34px; height: 38px; }
-  body.bakery .header-social-icon svg { width: 29px; height: 29px; }
+  body.bakery .header-socials { gap: 8px; }
+  body.bakery .header-social-icon { width: 30px; height: 32px; }
+  body.bakery .header-social-icon svg { width: 22px; height: 22px; }
 }
 
 @media (max-width: 600px) {
