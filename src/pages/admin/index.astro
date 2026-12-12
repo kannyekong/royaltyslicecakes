@@ -18,6 +18,7 @@ const formatDate = (value: string) =>
 const { data: notificationOrders } = await supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5);
 const notificationNewOrderCount = newOrderCount ?? 0;
 const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
+import AdminFeedback from '../../components/admin/AdminFeedback';
 ---
 
 <!doctype html>
@@ -174,6 +175,8 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
     </div>
     <script>
 
+      const adminToast = (message: string, type: string = 'info') => window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message, type } }));
+      const adminConfirm = (message: string, options: Record<string, string> = {}) => new Promise<boolean>(resolve => window.dispatchEvent(new CustomEvent('admin:confirm', { detail: { message, ...options, resolve } })));
       const dashboardSearch = document.querySelector<HTMLInputElement>('#dashboard-order-search');
       const dashboardFilter = document.querySelector<HTMLSelectElement>('#dashboard-order-filter');
       const dashboardRows = Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-dashboard-order-row]'));
@@ -199,7 +202,7 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
       document.querySelector<HTMLButtonElement>('#dashboard-order-export')?.addEventListener('click', () => {
         const rows = dashboardRows.filter(row => !row.hidden);
         if (!rows.length) {
-          alert('There are no matching order requests to export.');
+          adminToast('There are no matching order requests to export.', 'warning');
           return;
         }
         const headers = ['Reference','Customer','Phone','Email','Product','Quantity','Requested date','Fulfilment','Received','Status','Telegram notification','Delivery address','Customer notes'];
@@ -221,7 +224,7 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
       // Ask for confirmation and use the protected admin API to delete an order.
       document.querySelectorAll<HTMLButtonElement>('[data-dashboard-delete-order]').forEach(button => {
         button.addEventListener('click', async () => {
-          if (!confirm('Permanently delete this order request? This action cannot be undone.')) return;
+          if (!(await adminConfirm('Permanently delete this order request? This action cannot be undone.', { title: 'Delete order request', confirmLabel: 'Delete' }))) return;
           button.disabled = true;
           const response = await fetch('/api/admin/orders', {
             method:'DELETE',
@@ -230,7 +233,7 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
           });
           if (!response.ok) {
             button.disabled = false;
-            alert('Could not delete this order request. Please refresh and try again.');
+            adminToast('Could not delete this order request. Please refresh and try again.', 'error');
             return;
           }
           window.location.reload();
@@ -244,10 +247,11 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
             body: JSON.stringify({ id: select.dataset.id, status: select.value }),
           });
           if (!response.ok) {
-            alert('Could not update order status. Please refresh and try again.');
+            adminToast('Could not update order status. Please refresh and try again.', 'error');
           }
         });
       });
     </script>
+  <AdminFeedback client:load />
   </body>
 </html>
