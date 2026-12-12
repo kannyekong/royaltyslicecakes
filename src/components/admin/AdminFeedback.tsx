@@ -21,6 +21,9 @@ export default function AdminFeedback() {
       resolver.current = detail.resolve;
       setConfirmation(detail);
     };
+    const toastQueue = (window as Window & { __adminToastQueue?: Array<{ message: string; type?: 'success' | 'error' | 'info' | 'warning' }> }).__adminToastQueue ?? [];
+    toastQueue.forEach((item) => toast[item.type ?? 'info'](item.message));
+    (window as Window & { __adminToastQueue?: Array<{ message: string; type?: 'success' | 'error' | 'info' | 'warning' }> }).__adminToastQueue = [];
     window.addEventListener('admin:toast', handleToast);
     window.addEventListener('admin:confirm', handleConfirm);
     return () => {
