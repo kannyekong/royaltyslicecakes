@@ -24,12 +24,14 @@ const price = formatNaira(p.price_kobo, p.price_label);
     )}
   </a>
   <div class="card-copy">
-    <span class="eyebrow">{p.category?.name || 'From our kitchen'}</span>
+    <span class="eyebrow" style="color:#F6A803">
+      {p.category?.name || 'From our kitchen'}
+    </span>
     <h3>
       <a href={`/order?product=${encodeURIComponent(p.slug)}`}>{p.name}</a>
     </h3>
     {p.short_description && <p>{p.short_description}</p>}
-    <p class="price">{price}</p>
+    <p class="price">N{price}</p>
     <a class="button" href={`/order?product=${encodeURIComponent(p.slug)}`}>
       Order now →
     </a>
