@@ -13,6 +13,7 @@ const [{ data: notificationOrders }, { count: notificationCount }] = await Promi
 const notificationNewOrderCount = notificationCount ?? 0;
 const publicSupabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const publicSupabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+import AdminFeedback from '../../components/admin/AdminFeedback';
 ---
 
 <!doctype html>
@@ -66,8 +67,8 @@ const publicSupabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
             <p>Update your bakery's contact details, homepage text and images.</p>
           </div>
         </div>
-        {saved && <p class="admin-success">Website settings saved.</p>}
-        {error && <p class="admin-alert">There was a problem saving settings ({error}).</p>}
+
+
         <section class="admin-panel">
           <form class="admin-form" action="/api/admin/settings" method="post" enctype="multipart/form-data" data-supabase-url={publicSupabaseUrl} data-supabase-key={publicSupabaseKey}>
             <h2>Business information</h2>
@@ -142,6 +143,7 @@ const publicSupabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
         </section>
       </main>
     </div>
+  <AdminFeedback client:load />
   </body>
 </html>
 
@@ -168,6 +170,19 @@ const publicSupabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 <script>
   import { createClient } from '@supabase/supabase-js';
+
+  // Display the server-confirmed settings result through React Toastify.
+  const settingsUrl = new URL(window.location.href);
+  const adminToast = (message: string, type: string = 'info') => window.dispatchEvent(new CustomEvent('admin:toast', { detail: { message, type } }));
+  if (settingsUrl.searchParams.get('saved') === '1') {
+    adminToast('Website settings saved.', 'success');
+    settingsUrl.searchParams.delete('saved');
+    window.history.replaceState({}, '', settingsUrl);
+  } else if (settingsUrl.searchParams.has('error')) {
+    adminToast('There was a problem saving website settings. Please review your changes and try again.', 'error');
+    settingsUrl.searchParams.delete('error');
+    window.history.replaceState({}, '', settingsUrl);
+  }
 
   // Upload the large video directly to Supabase so it never passes through a Vercel function payload.
   const settingsForm = document.querySelector('.admin-form');
