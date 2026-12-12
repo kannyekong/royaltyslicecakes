@@ -157,8 +157,8 @@ textarea:focus-visible {
   --ink: #263c4a;
   --paper: #ffffff;
   --soft: #f1ecdf;
-  --line: #F6A803;
-  --accent: #F6A803;
+  --line: #748087;
+  --accent: #f6a803;
   --gutter: 30px;
   --max-width: 1160px;
 }
