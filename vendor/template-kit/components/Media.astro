@@ -1,5 +1,0 @@
----
-interface Props { name: string; alt: string; width: number; height: number; sizes?: string; eager?: boolean; class?: string; }
-const {name, alt, width, height, sizes = '(max-width: 700px) 100vw, 90vw', eager = false, class: className = ''} = Astro.props;
----
-<img class={className} src={`./assets/images/${name}-1120.webp`} srcset={[640,800,1120,1920].map(w=>`./assets/images/${name}-${w}.webp ${w}w`).join(', ')} sizes={sizes} width={width} height={height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} />

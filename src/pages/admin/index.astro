@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Users } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Users, Search, Filter, Download, Trash2 } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
@@ -92,6 +92,12 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
             <h2>Recent order requests</h2>
             <span>{orderTotal ?? 0} total · Page {orderPage} of {orderPageCount}</span>
           </div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 0;">
+            <label style="display:flex;align-items:center;gap:8px;flex:1;min-width:220px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;padding:0 12px;"><Search size={17}/><input id="dashboard-order-search" type="search" placeholder="Search reference, customer, phone or product" aria-label="Search order requests" style="border:0;outline:0;background:transparent;width:100%;padding:12px 0;"/></label>
+            <label style="display:flex;align-items:center;gap:8px;"><Filter size={17}/><select id="dashboard-order-filter" aria-label="Filter orders by status" style="padding:11px 12px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="accepted">Accepted</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
+            <button id="dashboard-order-export" type="button" class="admin-link-button" style="display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;padding:10px 14px;"><Download size={17}/> Export data</button>
+          </div>
+          <p id="dashboard-order-empty" class="admin-empty" hidden>No order requests match your search or filter.</p>
           {orders?.length ? (
             <div class="admin-table-wrap">
               <table class="admin-table">
@@ -103,12 +109,12 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
                     <th>Requested date</th>
                     <th>Received</th>
                     <th>Status</th>
-                    <th>WhatsApp</th>
+                    <th>Telegram</th><th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {orders.map((order) => (
-                    <tr>
+                    <tr data-dashboard-order-row data-status={order.status} data-reference={order.order_number} data-customer={order.customer_name} data-phone={order.customer_phone} data-product={order.product_name} data-quantity={order.quantity} data-preferred-date={order.preferred_date ?? ''} data-received={formatDate(order.created_at)} data-fulfilment={order.fulfilment_method} data-email={order.customer_email ?? ''} data-address={order.delivery_address ?? ''} data-notes={order.customer_note ?? ''} data-notification={order.notification_status}>
                       <td>
                         <strong>{order.order_number}</strong>
                       </td>
@@ -149,6 +155,7 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
                           <small title={order.notification_error}>Notification issue</small>
                         )}
                       </td>
+                      <td><button type="button" data-dashboard-delete-order data-id={order.id} aria-label={`Delete order ${order.order_number}`} title="Delete order" style="border:0;background:transparent;color:#dc2626;cursor:pointer;padding:8px;"><Trash2 size={17}/></button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -166,6 +173,69 @@ const orderPageCount = Math.max(1, Math.ceil((orderTotal ?? 0) / pageSize));
       </main>
     </div>
     <script>
+
+      const dashboardSearch = document.querySelector<HTMLInputElement>('#dashboard-order-search');
+      const dashboardFilter = document.querySelector<HTMLSelectElement>('#dashboard-order-filter');
+      const dashboardRows = Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-dashboard-order-row]'));
+      const dashboardEmpty = document.querySelector<HTMLElement>('#dashboard-order-empty');
+
+      // Apply the search term and selected status to the visible dashboard page.
+      function filterDashboardOrders() {
+        const term = (dashboardSearch?.value ?? '').trim().toLowerCase();
+        const status = dashboardFilter?.value ?? 'all';
+        let count = 0;
+        dashboardRows.forEach(row => {
+          const searchable = [row.dataset.reference, row.dataset.customer, row.dataset.phone, row.dataset.product].join(' ').toLowerCase();
+          const visible = searchable.includes(term) && (status === 'all' || row.dataset.status === status);
+          row.hidden = !visible;
+          if (visible) count += 1;
+        });
+        if (dashboardEmpty) dashboardEmpty.hidden = count > 0;
+      }
+      dashboardSearch?.addEventListener('input', filterDashboardOrders);
+      dashboardFilter?.addEventListener('change', filterDashboardOrders);
+
+      // Download the dashboard orders currently matching the search and filter as CSV.
+      document.querySelector<HTMLButtonElement>('#dashboard-order-export')?.addEventListener('click', () => {
+        const rows = dashboardRows.filter(row => !row.hidden);
+        if (!rows.length) {
+          alert('There are no matching order requests to export.');
+          return;
+        }
+        const headers = ['Reference','Customer','Phone','Email','Product','Quantity','Requested date','Fulfilment','Received','Status','Telegram notification','Delivery address','Customer notes'];
+        const quote = (value: string) => '"' + value.replace(/"/g, '""').replace(/\\s+/g, ' ').trim() + '"';
+        const lines = [headers.map(quote)];
+        rows.forEach(row => {
+          const d = row.dataset;
+          lines.push([d.reference,d.customer,d.phone,d.email,d.product,d.quantity,d.preferredDate,d.fulfilment,d.received,d.status,d.notification,d.address,d.notes].map(value => quote(value ?? '')));
+        });
+        const csv = lines.map(line => line.join(',')).join('\\r\\n');
+        const url = URL.createObjectURL(new Blob(['\\uFEFF' + csv], {type:'text/csv;charset=utf-8;'}));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'royalty-slice-cakes-orders.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Ask for confirmation and use the protected admin API to delete an order.
+      document.querySelectorAll<HTMLButtonElement>('[data-dashboard-delete-order]').forEach(button => {
+        button.addEventListener('click', async () => {
+          if (!confirm('Permanently delete this order request? This action cannot be undone.')) return;
+          button.disabled = true;
+          const response = await fetch('/api/admin/orders', {
+            method:'DELETE',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({id:button.dataset.id})
+          });
+          if (!response.ok) {
+            button.disabled = false;
+            alert('Could not delete this order request. Please refresh and try again.');
+            return;
+          }
+          window.location.reload();
+        });
+      });
       document.querySelectorAll<HTMLSelectElement>('[data-order-status]').forEach((select) => {
         select.addEventListener('change', async () => {
           const response = await fetch('/api/admin/orders', {
