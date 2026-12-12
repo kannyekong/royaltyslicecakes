@@ -11,6 +11,7 @@ const [{ data: categories }, { data: notificationOrders }, { count: notification
 const notificationNewOrderCount = notificationCount ?? 0;
 const saved = Astro.url.searchParams.get('saved');
 const error = Astro.url.searchParams.get('error');
+import AdminFeedback from '../../components/admin/AdminFeedback';
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Categories | Royalty Slice Cakes</title><link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg"/><link rel="stylesheet" href="/assets/css/admin.css?v=1.4.0"/></head>
@@ -27,5 +28,13 @@ const error = Astro.url.searchParams.get('error');
 {error&&error!=='exists'&&<p class="admin-alert">Could not save the category. Check the name and slug and try again.</p>}
 <section class="admin-panel"><h2>Add a category</h2><form class="admin-inline-form" action="/api/admin/categories" method="post"><input name="name" placeholder="Category name" required maxlength="80"/><input name="slug" placeholder="category-slug" required pattern="[a-z0-9-]+" maxlength="100"/><button class="admin-button" type="submit">Add category</button></form></section>
 <section class="admin-panel"><div class="admin-panel-heading"><h2>Manage categories</h2><span>{categories?.length??0} categories</span></div>
-{categories?.length?<div class="admin-category-list">{categories.map(category=><form class="admin-category-edit" action="/api/admin/categories" method="post"><input type="hidden" name="id" value={category.id}/><div><label>Category name</label><input name="name" required maxlength="80" value={category.name}/></div><div><label>URL slug</label><input name="slug" required pattern="[a-z0-9-]+" maxlength="100" value={category.slug}/></div><div class="admin-category-actions"><button class="admin-button" type="submit">Save changes</button><button class="admin-button admin-danger-button" type="submit" formaction="/api/admin/categories?delete=1" formmethod="post" formnovalidate onclick="return confirm(&quot;Delete this category? Products will be moved to Uncategorized.&quot;)">Delete</button></div></form>)}</div>:<p class="admin-empty">No categories have been created yet.</p>}
-</section></main></div></body></html>
+{categories?.length?<div class="admin-category-list">{categories.map(category=><form class="admin-category-edit" action="/api/admin/categories" method="post"><input type="hidden" name="id" value={category.id}/><div><label>Category name</label><input name="name" required maxlength="80" value={category.name}/></div><div><label>URL slug</label><input name="slug" required pattern="[a-z0-9-]+" maxlength="100" value={category.slug}/></div><div class="admin-category-actions"><button class="admin-button" type="submit">Save changes</button><button class="admin-button admin-danger-button" type="submit" formaction="/api/admin/categories?delete=1" formmethod="post" formnovalidate data-confirm-category-delete>Delete</button></div></form>)}</div>:<p class="admin-empty">No categories have been created yet.</p>}
+</section></main></div><script>
+  const adminConfirm = (message: string, options: Record<string, string> = {}) => new Promise<boolean>(resolve => window.dispatchEvent(new CustomEvent('admin:confirm', { detail: { message, ...options, resolve } })));
+  document.querySelectorAll<HTMLButtonElement>('[data-confirm-category-delete]').forEach(button => button.addEventListener('click', async event => {
+    event.preventDefault();
+    const confirmed = await adminConfirm('Delete this category? Products will be moved to Uncategorized.', { title: 'Delete category', confirmLabel: 'Delete' });
+    if (confirmed) button.closest('form')?.requestSubmit(button);
+  }));
+</script>
+<AdminFeedback client:load /></body></html>
