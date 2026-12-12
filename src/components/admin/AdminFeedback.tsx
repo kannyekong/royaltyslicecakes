@@ -11,6 +11,10 @@ export default function AdminFeedback({ initialMessage, initialType = 'info' }: 
   const resolver = useRef<((value: boolean) => void) | null>(null);
 
   useEffect(() => {
+    if (initialMessage) toast[initialType](initialMessage);
+  }, []);
+
+  useEffect(() => {
     const handleToast = (event: Event) => {
       const detail = (event as CustomEvent<{ message: string; type?: 'success' | 'error' | 'info' | 'warning' }>).detail;
       if (detail?.message) toast[detail.type ?? 'info'](detail.message);
