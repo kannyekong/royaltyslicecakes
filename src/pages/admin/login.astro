@@ -18,6 +18,7 @@ if (import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_PUBLI
 }
 
 const error = Astro.url.searchParams.get('error');
+import AdminFeedback from '../../components/admin/AdminFeedback';
 ---
 
 <!doctype html>
@@ -58,13 +59,7 @@ const error = Astro.url.searchParams.get('error');
             <p>Sign in to access your dashboard and manage your bakery.</p>
           </div>
 
-          {error && (
-            <p class="admin-login-error" role="alert">
-              {error === 'invalid'
-                ? 'The email address or password you entered is incorrect. Please try again.'
-                : 'This account does not have administrator access. Please contact the site administrator.'}
-            </p>
-          )}
+          
 
           <form class="admin-login-form" action="/api/admin/login" method="post">
             <div class="admin-login-field">
@@ -141,5 +136,6 @@ const error = Astro.url.searchParams.get('error');
         });
       }
     </script>
+  <AdminFeedback client:load initialMessage={error ? error === 'invalid' ? 'The email address or password you entered is incorrect. Please try again.' : 'This account does not have administrator access.' : ''} initialType="error" />
   </body>
 </html>
