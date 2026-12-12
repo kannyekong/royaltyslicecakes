@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Tags } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Tags, Save, Trash2 } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
@@ -28,8 +28,14 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 {error&&error!=='exists'&&<p class="admin-alert">Could not save the category. Check the name and slug and try again.</p>}
 <section class="admin-panel"><h2>Add a category</h2><form class="admin-inline-form" action="/api/admin/categories" method="post"><input name="name" placeholder="Category name" required maxlength="80"/><input name="slug" placeholder="category-slug" required pattern="[a-z0-9-]+" maxlength="100"/><button class="admin-button" type="submit">Add category</button></form></section>
 <section class="admin-panel"><div class="admin-panel-heading"><h2>Manage categories</h2><span>{categories?.length??0} categories</span></div>
-{categories?.length?<div class="admin-category-list">{categories.map(category=><form class="admin-category-edit" action="/api/admin/categories" method="post"><input type="hidden" name="id" value={category.id}/><div><label>Category name</label><input name="name" required maxlength="80" value={category.name}/></div><div><label>URL slug</label><input name="slug" required pattern="[a-z0-9-]+" maxlength="100" value={category.slug}/></div><div class="admin-category-actions"><button class="admin-button" type="submit">Save changes</button><button class="admin-button admin-danger-button" type="submit" formaction="/api/admin/categories?delete=1" formmethod="post" formnovalidate data-confirm-category-delete>Delete</button></div></form>)}</div>:<p class="admin-empty">No categories have been created yet.</p>}
-</section></main></div><script>
+{categories?.length?<div class="admin-category-list">{categories.map(category=><form class="admin-category-edit" action="/api/admin/categories" method="post"><input type="hidden" name="id" value={category.id}/><div><label>Category name</label><input name="name" required maxlength="80" value={category.name}/></div><div><label>URL slug</label><input name="slug" required pattern="[a-z0-9-]+" maxlength="100" value={category.slug}/></div><div class="admin-category-actions"><button class="admin-button admin-icon-button" type="submit" aria-label="Save category changes" title="Save changes"><Save size={18}/></button><button class="admin-button admin-danger-button admin-icon-button" type="submit" aria-label="Delete category" title="Delete category" formaction="/api/admin/categories?delete=1" formmethod="post" formnovalidate data-confirm-category-delete><Trash2 size={18}/></button></div></form>)}</div>:<p class="admin-empty">No categories have been created yet.</p>}
+</section></main></div><style>
+  .admin-category-actions{display:flex;align-items:center;gap:10px}
+  .admin-category-actions .admin-icon-button{width:46px;height:46px;min-width:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}
+  .admin-category-actions .admin-icon-button svg{width:19px;height:19px;stroke-width:2.2}
+  .admin-category-actions .admin-icon-button:focus-visible{outline:3px solid rgba(124,58,237,.3);outline-offset:3px}
+  @media(max-width:640px){.admin-category-actions .admin-icon-button{width:42px;height:42px;min-width:42px}}
+</style><script>
   const adminConfirm = (message: string, options: Record<string, string> = {}) => new Promise<boolean>(resolve => window.dispatchEvent(new CustomEvent('admin:confirm', { detail: { message, ...options, resolve } })));
   document.querySelectorAll<HTMLButtonElement>('[data-confirm-category-delete]').forEach(button => button.addEventListener('click', async event => {
     event.preventDefault();
