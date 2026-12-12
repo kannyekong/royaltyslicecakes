@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getServiceClient } from '../../lib/supabase';
-import { sendWhatsAppOrderNotice } from '../../lib/whatsapp';
+import { sendTelegramOrderNotice } from '../../lib/telegram';
 
 /** Save an order enquiry first, then attempt the WhatsApp notification without losing the order on notification failure. */
 export const POST: APIRoute = async ({ request }) => {
@@ -92,7 +92,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     let notice;
     try {
-      notice = await sendWhatsAppOrderNotice({
+      notice = await sendTelegramOrderNotice({
         orderNumber: savedOrder.order_number,
         customerName,
         customerPhone,
@@ -113,7 +113,7 @@ export const POST: APIRoute = async ({ request }) => {
       .update({
         notification_status: notice.status,
         notification_error: notice.error,
-        whatsapp_message_id: notice.messageId,
+        telegram_message_id: notice.messageId,
       })
       .eq('id', savedOrder.id);
 

@@ -8,7 +8,7 @@ This project uses Astro, Supabase and the Vercel adapter. It is an enquiry-order
 - Product-specific order request forms, plus a custom cake enquiry form.
 - Delivery or collection selection.
 - Order requests stored in Supabase and displayed in the admin dashboard.
-- WhatsApp Cloud API notification to the bakery when an order is submitted.
+- Telegram notification to the bakery when an order is submitted.
 - Admin login, product/category management, image uploads and editable website details.
 - No customer accounts, cart, payment gateway, payment records or online checkout.
 
@@ -43,28 +43,22 @@ SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
 
 Keep `SUPABASE_SERVICE_ROLE_KEY` private. It must never use the `PUBLIC_` prefix and must never be sent to the browser or committed to Git.
 
-## 4. Configure WhatsApp notifications
+## 4. Configure Telegram order notifications
 
-The site sends the bakery a WhatsApp template message after the order is successfully saved. The WhatsApp API is optional during local setup; until configured, orders still save and the dashboard displays `not_configured`.
+The site sends the bakery a Telegram message after an order has been successfully saved in Supabase. If Telegram is not configured or its API is temporarily unavailable, the order is still saved and visible in the admin dashboard.
 
-1. Set up a Meta WhatsApp Business Platform app and connect the bakery's WhatsApp Business phone number.
-2. Create and get approval for a WhatsApp message template named `new_bakery_order` (or configure another name in the environment).
-3. Use this template body with six variables in this exact order:
-
-   `New website order {{1}}. Customer: {{2}} ({{3}}). Product: {{4}}. Quantity: {{5}}. Preferred date: {{6}}. Please open the bakery admin dashboard for the full order details.`
-
-5. Add these environment variables in `.env` and in the Vercel project settings:
+1. In Telegram, open your bot and press **Start**. Send it a message.
+2. Retrieve the bot chat ID using the Telegram Bot API `getUpdates` endpoint. For a private chat, the `message.chat.id` value is the chat ID.
+3. Add these environment variables to your local `.env` file and the Vercel project settings:
 
 ```dotenv
-WHATSAPP_ACCESS_TOKEN=YOUR_META_ACCESS_TOKEN
-WHATSAPP_PHONE_NUMBER_ID=YOUR_WHATSAPP_PHONE_NUMBER_ID
-WHATSAPP_ADMIN_RECIPIENT=2348012345678
-WHATSAPP_TEMPLATE_NAME=new_bakery_order
-WHATSAPP_TEMPLATE_LANGUAGE=en
-WHATSAPP_API_VERSION=v22.0
+TELEGRAM_BOT_TOKEN=YOUR_TELEGRAM_BOT_TOKEN
+TELEGRAM_CHAT_ID=YOUR_TELEGRAM_CHAT_ID
 ```
 
-`WHATSAPP_ADMIN_RECIPIENT` is the bakery's WhatsApp destination number in international format, digits only. The access token and phone number ID come from Meta's WhatsApp Cloud API setup.
+Keep the bot token private. Store it only as a server-side environment variable; never use a `PUBLIC_` prefix or commit the token to Git. Redeploy the Vercel project after adding or changing environment variables.
+
+The bot must have received at least one message from the destination chat before it can send that chat a notification. For a one-to-one bakery alert, no webhook or group setup is required.
 
 ## 5. Install and run locally
 
@@ -82,7 +76,7 @@ Open `http://localhost:4348`. Sign in at `/admin/login`.
 1. Push the project to GitHub and import it into Vercel.
 2. Add all environment variables from `.env` to the Vercel project settings.
 3. Deploy. The `@astrojs/vercel` adapter enables the server endpoints, Supabase session cookies and admin dashboard.
-4. Test a product enquiry and confirm it appears in the dashboard and the bakery WhatsApp account receives the approved template message.
+4. Test a product enquiry and confirm it appears in the dashboard and the bakery Telegram chat receives the new-order message.
 
 ## Operational notes
 
