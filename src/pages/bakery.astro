@@ -3,6 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import PageHeading from '../components/PageHeading.astro';
 import { getSiteSettings } from '../lib/supabase';
 const settings = await getSiteSettings();
+const aboutImages =
+  Array.isArray(settings.about_image_urls) && settings.about_image_urls.length
+    ? settings.about_image_urls
+    : settings.about_image_url
+      ? [settings.about_image_url]
+      : [];
 ---
 
 <Layout
@@ -20,10 +26,165 @@ const settings = await getSiteSettings();
         Explore the menu →
       </a>
     </div>
-    {settings.about_image_url ? (
-      <img src={settings.about_image_url} alt={`Inside ${settings.business_name}`} />
+    {aboutImages.length ? (
+      <div
+        class="about-carousel"
+        data-about-carousel
+        data-about-images={JSON.stringify(aboutImages)}
+        aria-label="Bakery photo gallery"
+      >
+        <img src={aboutImages[0]} alt={`Inside ${settings.business_name}`} loading="lazy" data-about-image />
+        {aboutImages.length > 1 && (
+          <>
+            <button class="about-carousel-control about-carousel-prev" type="button" data-about-prev aria-label="Previous image">‹</button>
+            <button class="about-carousel-control about-carousel-next" type="button" data-about-next aria-label="Next image">›</button>
+            <div class="about-carousel-dots" aria-label="Choose an image">
+              {aboutImages.map((_, index) => (
+                <button
+                  type="button"
+                  class:list={['about-carousel-dot', { active: index === 0 }]}
+                  data-about-dot={index}
+                  aria-label={`Show image ${index + 1}`}
+                  aria-current={index === 0 ? 'true' : undefined}
+                ></button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     ) : (
       <div class="product-image-placeholder">Made with care</div>
     )}
   </section>
+
+  <style is:global>
+    body.bakery main .two-col .about-carousel {
+      position: relative !important;
+      display: block !important;
+      width: 100% !important;
+      height: 400px !important;
+      min-height: 400px !important;
+      max-height: 400px !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      isolation: isolate;
+      background: #e9dfd5;
+    }
+    body.bakery main .two-col .about-carousel > img[data-about-image] {
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      margin: 0 !important;
+      object-fit: cover !important;
+      object-position: center !important;
+    }
+    body.bakery main .two-col .about-carousel > button.about-carousel-control {
+      all: unset;
+      position: absolute !important;
+      z-index: 5 !important;
+      top: 50% !important;
+      display: grid !important;
+      place-items: center !important;
+      width: 46px !important;
+      height: 46px !important;
+      padding: 0 !important;
+      border: 1px solid rgba(255,255,255,.8) !important;
+      border-radius: 50% !important;
+      background: rgba(255,255,255,.94) !important;
+      color: #49352c !important;
+      box-shadow: 0 4px 16px rgba(30,20,15,.2) !important;
+      font: 500 27px/1 Arial,sans-serif !important;
+      text-align: center !important;
+      transform: translateY(-50%) !important;
+      cursor: pointer !important;
+      transition: background .2s ease, box-shadow .2s ease, transform .2s ease !important;
+    }
+    body.bakery main .two-col .about-carousel > button.about-carousel-prev { left: 16px !important; }
+    body.bakery main .two-col .about-carousel > button.about-carousel-next { right: 16px !important; }
+    body.bakery main .two-col .about-carousel > button.about-carousel-control:hover {
+      background: #fff !important;
+      box-shadow: 0 6px 20px rgba(30,20,15,.28) !important;
+      transform: translateY(-50%) scale(1.06) !important;
+    }
+    body.bakery main .two-col .about-carousel .about-carousel-dots {
+      position: absolute !important;
+      z-index: 6 !important;
+      right: 0 !important;
+      bottom: 16px !important;
+      left: 0 !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 9px !important;
+    }
+    body.bakery main .two-col .about-carousel .about-carousel-dot {
+      all: unset;
+      display: block !important;
+      width: 9px !important;
+      height: 9px !important;
+      padding: 0 !important;
+      border: 1px solid #fff !important;
+      border-radius: 50% !important;
+      background: rgba(255,255,255,.55) !important;
+      box-shadow: 0 1px 5px rgba(0,0,0,.25) !important;
+      cursor: pointer !important;
+    }
+    body.bakery main .two-col .about-carousel .about-carousel-dot.active {
+      width: 23px !important;
+      border-radius: 10px !important;
+      background: #fff !important;
+    }
+    @media(max-width:700px) {
+      body.bakery main .two-col .about-carousel {
+        height: 300px !important;
+        min-height: 300px !important;
+        max-height: 300px !important;
+      }
+      body.bakery main .two-col .about-carousel > button.about-carousel-control {
+        width: 40px !important;
+        height: 40px !important;
+      }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      body.bakery main .two-col .about-carousel > button.about-carousel-control { transition:none !important; }
+    }
+  </style>
 </Layout>
+
+<script>
+  const aboutCarousel = document.querySelector('[data-about-carousel]');
+  const aboutImage = aboutCarousel?.querySelector('[data-about-image]');
+  const aboutImages = aboutCarousel?.dataset.aboutImages
+    ? JSON.parse(aboutCarousel.dataset.aboutImages)
+    : [];
+  const aboutDots = aboutCarousel?.querySelectorAll('[data-about-dot]') ?? [];
+
+  if (aboutCarousel && aboutImage && aboutImages.length > 1) {
+    let aboutIndex = 0;
+
+    const showAboutImage = (nextIndex: number) => {
+      aboutIndex = (nextIndex + aboutImages.length) % aboutImages.length;
+      aboutImage.src = aboutImages[aboutIndex];
+      aboutDots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === aboutIndex);
+        if (index === aboutIndex) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+
+    aboutCarousel.querySelector('[data-about-prev]')?.addEventListener('click', () => showAboutImage(aboutIndex - 1));
+    aboutCarousel.querySelector('[data-about-next]')?.addEventListener('click', () => showAboutImage(aboutIndex + 1));
+    aboutDots.forEach((dot) => dot.addEventListener('click', () => showAboutImage(Number(dot.dataset.aboutDot))));
+
+    let aboutTimer = window.setInterval(() => showAboutImage(aboutIndex + 1), 5000);
+    aboutCarousel.addEventListener('mouseenter', () => window.clearInterval(aboutTimer));
+    aboutCarousel.addEventListener('mouseleave', () => {
+      window.clearInterval(aboutTimer);
+      aboutTimer = window.setInterval(() => showAboutImage(aboutIndex + 1), 5000);
+    });
+  }
+</script>
