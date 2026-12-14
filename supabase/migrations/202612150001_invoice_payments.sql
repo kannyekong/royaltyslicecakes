@@ -96,3 +96,7 @@ alter table public.invoice_activity_logs enable row level security;
 
 -- No anon/authenticated policies: public invoice access is mediated by server routes,
 -- and all administrative writes are performed after requireAdmin() using service role.
+
+alter table public.orders
+  add column if not exists payment_status text not null default 'unpaid'
+  check (payment_status in ('unpaid','paid'));
