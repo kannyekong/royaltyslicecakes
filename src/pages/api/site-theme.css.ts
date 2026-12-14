@@ -16,5 +16,6 @@ export const GET: APIRoute = async () => {
 
   const safe = (key: keyof typeof defaults) => typeof theme[key] === 'string' && /^#[0-9A-Fa-f]{6}$/.test(theme[key] as string) ? theme[key] : defaults[key];
   const css = `:root{--brand-primary:${safe('primary')};--brand-accent:${safe('accent')};--brand-button:${safe('button')};--brand-button-text:${safe('button_text')};--brand-secondary-button:${safe('secondary_button')};--brand-page-background:${safe('page_background')};--brand-surface:${safe('surface')};--brand-text:${safe('text')}}`;
-  return new Response(css, { headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const aliases = `:root{--ink:${safe('text')};--paper:${safe('page_background')};--soft:${safe('surface')};--accent:${safe('accent')};--brand-primary:${safe('primary')};--brand-accent:${safe('accent')};--brand-button:${safe('button')};--brand-button-text:${safe('button_text')};--brand-secondary-button:${safe('secondary_button')};--brand-page-background:${safe('page_background')};--brand-surface:${safe('surface')};--brand-text:${safe('text')}}`;
+  return new Response(aliases, { headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store' } });
 };
