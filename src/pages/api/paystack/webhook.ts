@@ -30,8 +30,11 @@ export const POST: APIRoute = async ({ request }) => {
   const { data: payment } = await supabase.from('invoice_payments').select('*, invoices(*)').eq('reference', reference).single();
   if (!payment?.invoices) return new Response('Payment reference not found', { status: 404 });
   const invoice = payment.invoices;
+  if (!['pending', 'successful'].includes(payment.status)) return new Response('Payment reference is no longer payable', { status: 409 });
   if (Number(verification.data.amount) !== Number(invoice.total_kobo) || Number(payment.amount_kobo) !== Number(invoice.total_kobo)) return new Response('Amount mismatch', { status: 400 });
   if (invoice.status === 'cancelled') return new Response('Invoice cancelled', { status: 409 });
+  if (invoice.status === 'paid' && payment.status === 'successful') return new Response('OK', { status: 200 });
+  if (invoice.status === 'paid') return new Response('Invoice already paid by another payment', { status: 409 });
   const paidAt = verification.data.paid_at || new Date().toISOString();
   await supabase.from('invoice_payments').update({ status: 'successful', paid_at: paidAt, metadata: verification.data }).eq('id', payment.id);
   await supabase.from('invoices').update({ status: 'paid', paid_at: paidAt, updated_at: new Date().toISOString() }).eq('id', invoice.id);
