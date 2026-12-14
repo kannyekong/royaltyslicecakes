@@ -26,6 +26,8 @@ export const POST: APIRoute = async (context) => {
       supabase.from('site_settings').select('business_name,email,invoice_vat_rate').eq('id', 1).maybeSingle(),
     ]);
     if (orderError || !order) return Response.json({ error: 'The selected order could not be found.' }, { status: 404 });
+    const { data: existingInvoice } = await supabase.from('invoices').select('id,invoice_number').eq('order_id', order.id).maybeSingle();
+    if (existingInvoice) return Response.json({ error: `An invoice (${existingInvoice.invoice_number}) already exists for this order.`, invoiceId: existingInvoice.id }, { status: 409 });
 
     const items = body.items.map((item: any, index: number) => {
       const description = String(item.description ?? '').trim();
