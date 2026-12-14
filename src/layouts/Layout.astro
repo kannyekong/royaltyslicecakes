@@ -14,7 +14,7 @@ interface Props {
 const { title, description, page, noindex = false } = Astro.props;
 const settings = await getSiteSettings();
 const siteName = settings.business_name || 'Your Bakery Name';
-const navSiteName = siteName.replace(/\\s*&\\s*confectionary/i, '').trim();
+const navSiteName = siteName.replace(/\s*&\s*confectionary/i, '').trim();
 const siteUrl = import.meta.env.PUBLIC_SITE_URL;
 const canonical = siteUrl && !noindex ? new URL(page, siteUrl).href : undefined;
 const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : null;
