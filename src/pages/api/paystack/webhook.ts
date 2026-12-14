@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getServiceClient } from '../../../lib/supabase';
-import { logInvoiceActivity } from '../../../lib/invoices';
+import { logInvoiceActivity, sendPaymentReceiptEmail } from '../../../lib/invoices';
 
 export const POST: APIRoute = async ({ request }) => {
   const secret = import.meta.env.PAYSTACK_SECRET_KEY;
@@ -36,6 +36,8 @@ export const POST: APIRoute = async ({ request }) => {
   await supabase.from('invoice_payments').update({ status: 'successful', paid_at: paidAt, metadata: verification.data }).eq('id', payment.id);
   await supabase.from('invoices').update({ status: 'paid', paid_at: paidAt, updated_at: new Date().toISOString() }).eq('id', invoice.id);
   await logInvoiceActivity(supabase, invoice.id, 'paystack_payment_verified', 'Paystack webhook payment verified successfully.', null, { reference });
+  const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
+  await sendPaymentReceiptEmail(supabase, payment, invoice, business?.business_name || 'Royalty Slice Cakes');
   await supabase.from('payment_events').update({ processed_at: new Date().toISOString() }).eq('provider', 'paystack').eq('event_type', event.event).eq('reference', reference);
   return new Response('OK', { status: 200 });
 };
