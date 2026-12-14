@@ -1518,3 +1518,40 @@ body.bakery .shop-hero .hero-card {
     );
   }
 }
+
+
+/* Prominent CTA for the homepage About section. */
+body.bakery .about-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 13px 25px;
+  border: 2px solid #e3b93c;
+  border-radius: 0;
+  background: #e3b93c;
+  color: #2b1346 !important;
+  font-family: 'Nunito Sans', sans-serif !important;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none !important;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+body.bakery .about-cta:hover {
+  border-color: #f3d36b;
+  background: #f3d36b;
+  color: #2b1346 !important;
+  transform: translateY(-2px);
+}
+body.bakery .about-cta:focus-visible {
+  outline: 3px solid #2b1346;
+  outline-offset: 3px;
+}
+body.bakery .about-cta span {
+  font-size: 1.2em;
+  line-height: 1;
+}
