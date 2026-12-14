@@ -7,7 +7,7 @@ async function verifyAndRecord(reference: string) {
   if (!secret) return { ok: false, error: 'Payment verification is not configured.' };
   const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${secret}` } });
   const result = await response.json();
-  if (!response.ok || !result.status || result.data?.status !== 'success' || result.data?.currency !== 'NGN') return { ok: false, error: 'Payment has not been confirmed yet.' };
+  if (!response.ok || !result.status || result.data?.status !== 'success' || result.data?.currency !== 'NGN' || result.data?.reference !== reference) return { ok: false, error: 'Payment has not been confirmed yet.' };
   const supabase = getServiceClient();
   const { data: payment } = await supabase.from('invoice_payments').select('*, invoices(*)').eq('reference', reference).single();
   if (!payment?.invoices) return { ok: false, error: 'Payment reference was not found.' };
