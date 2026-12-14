@@ -28,6 +28,7 @@ export const POST: APIRoute = async (context) => {
   });
   if (paymentError) return Response.json({ error: 'Could not record this payment. Check that the reference has not already been used.' }, { status: 500 });
   const { error: updateError } = await supabase.from('invoices').update({ status: 'paid', paid_at: paidAt, updated_at: new Date().toISOString() }).eq('id', invoiceId);
+  await supabase.from('orders').update({ payment_status: 'paid' }).eq('id', invoice.order_id);
   if (updateError) return Response.json({ error: 'Payment was recorded, but invoice status could not be updated. Please contact support.' }, { status: 500 });
   await logInvoiceActivity(supabase, invoiceId, 'manual_payment_confirmed', 'Administrator confirmed full payment.', admin.id, { method, amount_kobo: amountKobo, reference });
   const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
