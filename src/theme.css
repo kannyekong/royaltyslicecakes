@@ -1344,3 +1344,29 @@ body.bakery.site-menu-is-open { overflow: hidden; }
   body.bakery .site-header *,
   body.bakery .site-mobile-menu * { transition: none !important; }
 }
+
+
+/* Keep the bakery name and logo together at the top of the mobile menu. */
+body.bakery .site-mobile-menu-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: min(100%, 560px);
+  margin: 0 auto 24px;
+  padding: 4px 0 20px;
+  border-bottom: 1px solid rgba(243, 211, 107, .35);
+  color: #f3d36b;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: clamp(1.2rem, 5vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+body.bakery .site-mobile-menu-brand .site-header-logo {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+}
+@media (max-width: 900px) {
+  body.bakery .site-mobile-menu:not([hidden]) .site-mobile-menu-brand { display: flex; }
+}
