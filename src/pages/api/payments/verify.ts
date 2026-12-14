@@ -12,8 +12,11 @@ async function verifyAndRecord(reference: string) {
   const { data: payment } = await supabase.from('invoice_payments').select('*, invoices(*)').eq('reference', reference).single();
   if (!payment?.invoices) return { ok: false, error: 'Payment reference was not found.' };
   const invoice = payment.invoices;
+  if (!['pending', 'successful'].includes(payment.status)) return { ok: false, error: 'This payment reference is no longer payable.' };
   if (Number(result.data.amount) !== Number(invoice.total_kobo) || Number(payment.amount_kobo) !== Number(invoice.total_kobo)) return { ok: false, error: 'The verified amount does not match this invoice.' };
   if (invoice.status === 'cancelled') return { ok: false, error: 'This invoice has been cancelled.' };
+  if (invoice.status === 'paid' && payment.status === 'successful') return { ok: true }; 
+  if (invoice.status === 'paid') return { ok: false, error: 'This invoice has already been paid. Please contact the bakery if you believe another payment was charged.' };
   await supabase.from('invoice_payments').update({ status: 'successful', paid_at: result.data.paid_at || new Date().toISOString(), metadata: result.data }).eq('id', payment.id);
   await supabase.from('invoices').update({ status: 'paid', paid_at: result.data.paid_at || new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', invoice.id);
   await supabase.from('orders').update({ payment_status: 'paid' }).eq('id', invoice.order_id);
