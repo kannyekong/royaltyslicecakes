@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const verifyResponse = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${secret}` } });
   const verification = await verifyResponse.json();
-  if (!verifyResponse.ok || !verification.status || verification.data?.status !== 'success' || verification.data?.currency !== 'NGN') return new Response('Payment not verified', { status: 400 });
+  if (!verifyResponse.ok || !verification.status || verification.data?.status !== 'success' || verification.data?.currency !== 'NGN' || verification.data?.reference !== reference) return new Response('Payment not verified', { status: 400 });
   const { data: payment } = await supabase.from('invoice_payments').select('*, invoices(*)').eq('reference', reference).single();
   if (!payment?.invoices) return new Response('Payment reference not found', { status: 404 });
   const invoice = payment.invoices;
