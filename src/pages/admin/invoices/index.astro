@@ -1,8 +1,8 @@
 ---
 import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ArrowRight, FileText } from 'lucide-astro';
-import { getServiceClient, requireAdmin } from '../../lib/supabase';
-import { formatNairaKobo } from '../../lib/invoices';
-import AdminFeedback from '../../components/admin/AdminFeedback';
+import { getServiceClient, requireAdmin } from '../../../lib/supabase';
+import { formatNairaKobo } from '../../../lib/invoices';
+import AdminFeedback from '../../../components/admin/AdminFeedback';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase=getServiceClient();
 const [{data:invoices},{data:notificationOrders},{count:notificationCount}]=await Promise.all([
