@@ -1492,9 +1492,29 @@ body.bakery .floating-whatsapp {
 }
 
 
-/* Show more of each rotating homepage banner image without aggressive cropping. */
+/* Keep the homepage banner cinematic while easing the crop and dark overlay. */
 body.bakery .shop-hero > img {
-  object-fit: contain !important;
+  object-fit: cover !important;
   object-position: center center !important;
+  transform: scale(.94);
+  transform-origin: center center;
   background: #19082d;
+}
+body.bakery .shop-hero .hero-card {
+  background: linear-gradient(
+    90deg,
+    rgba(25, 8, 45, .74) 0%,
+    rgba(25, 8, 45, .48) 52%,
+    rgba(25, 8, 45, .08) 100%
+  );
+}
+@media (max-width: 700px) {
+  body.bakery .shop-hero .hero-card {
+    background: linear-gradient(
+      180deg,
+      rgba(25, 8, 45, .48) 0%,
+      rgba(25, 8, 45, .58) 45%,
+      rgba(25, 8, 45, .76) 100%
+    );
+  }
 }
