@@ -1,7 +1,7 @@
 ---
 import Head from '@freecss/template-kit/components/Head.astro';
 import Viewer from '../components/Viewer.astro';
-import { ShoppingBag, Menu, Crown, Phone } from 'lucide-astro';
+import { Phone, Menu, X } from 'lucide-astro';
 import { pages } from '../site';
 import { getSiteSettings } from '../lib/supabase';
 import { Icon } from 'astro-icon/components';
@@ -65,118 +65,51 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <header class="masthead wrap">
-      <a class="brand" href="/">
-        <img
-          src="/assets/images/royalty.png"
-          width="100"
-          height="100"
-          alt={`${siteName} logo`}
-          class="site-logo"
-        />
-      </a>
-      <p
-        class="masthead-business-name"
-        style="display:block;width:fit-content;max-width:95%;margin:13px auto 0;color:#6b21a8;font-family:'Baloo 2',sans-serif;font-size:clamp(1.5rem,2.5vw,1.85rem);font-style:normal;font-weight:700;line-height:1.2;letter-spacing:0.01em;text-align:center;"
-      >
-        {settings.business_name}
-      </p>
-    </header>
-    <div class="navigation">
-      <div class="wrap nav-inner">
-        <nav class="desktop-nav" aria-label="Main navigation">
-          <a
-            class="site-navigation-light"
-            style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;"
-            href="/"
-            aria-current={page === '/' ? 'page' : undefined}
-          >
-            Home
-          </a>
+    <header class="site-header">
+      <div class="site-header-inner wrap">
+        <a class="site-header-brand" href="/" aria-label={`${siteName} home`}>
+          <img src="/assets/images/royalty.png" width="52" height="52" alt="" class="site-header-logo" />
+          <span>{siteName}</span>
+        </a>
+
+        <nav class="site-desktop-nav" aria-label="Main navigation">
+          <a href="/" aria-current={page === '/' ? 'page' : undefined}>Home</a>
           {pages.map((item) => (
-            <a
-              class="site-navigation-light"
-              style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;"
-              href={`/${item.file}`}
-              aria-current={page === item.file ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
+            <a href={`/${item.file}`} aria-current={page === item.file ? 'page' : undefined}>{item.label}</a>
           ))}
         </nav>
-        <details class="mobile-menu" data-menu>
-          <summary
-            class="site-navigation-light"
-            style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;"
-          >
-            Menu <span aria-hidden="true">+</span>
-          </summary>
-          <nav aria-label="Mobile navigation">
-            <a
-              class="site-navigation-light"
-              style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;"
-              href="/"
-            >
-              Home
+
+        <div class="site-header-actions">
+          {phoneHref && <a class="site-header-call" href={phoneHref} aria-label="Call the bakery"><Phone size={19} /><span>Call</span></a>}
+          {settings.whatsapp_number && (
+            <a class="site-header-order" href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
+              Order on WhatsApp
             </a>
-            {pages.map((item) => (
-              <a
-                class="site-navigation-light"
-                style="font-family:'Lato',Arial,sans-serif;font-size:1rem;font-style:normal;font-weight:300;letter-spacing:0;"
-                href={`/${item.file}`}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </details>
-        <div class="nav-actions" aria-label="Contact and social media">
-          <div class="header-socials" aria-label="Social media links">
-            {settings.whatsapp_number && (
-              <a
-                class="header-social-icon header-social-icon--whatsapp"
-                href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, '')}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="WhatsApp"
-              >
-                <Icon name="simple-icons:whatsapp" />
-              </a>
-            )}
-
-            {settings.phone && (
-              <a class="header-social-icon" href={`tel:${settings.phone}`} aria-label="Phone">
-                <Phone size={15} />
-              </a>
-            )}
-
-            {settings.instagram_url && (
-              <a
-                class="header-social-icon header-social-icon--instagram"
-                href={settings.instagram_url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram"
-              >
-                <Icon name="simple-icons:instagram" />
-              </a>
-            )}
-
-            {settings.facebook_url && (
-              <a
-                class="header-social-icon header-social-icon--facebook"
-                href={settings.facebook_url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Facebook"
-              >
-                <Icon name="simple-icons:facebook" />
-              </a>
-            )}
-          </div>
+          )}
+          <button class="site-menu-toggle" type="button" data-site-menu-toggle aria-expanded="false" aria-controls="site-mobile-menu" aria-label="Open navigation menu">
+            <Menu size={25} class="site-menu-open-icon" />
+            <X size={25} class="site-menu-close-icon" />
+          </button>
         </div>
       </div>
-    </div>
+      <div class="site-header-gold-rule" aria-hidden="true"></div>
+
+      <div class="site-mobile-menu" id="site-mobile-menu" data-site-mobile-menu hidden>
+        <button class="site-mobile-menu-close" type="button" data-site-menu-close aria-label="Close navigation menu"><X size={30} /></button>
+        <nav aria-label="Mobile navigation">
+          <a href="/menu">Our menu</a>
+          <a href="/cakes">Celebration cakes</a>
+          <a href="/order">Custom orders</a>
+          <a href="/menu">Pastries &amp; treats</a>
+          <a href="/bakery">About</a>
+          <a href="/visit">Visit us</a>
+        </nav>
+        <div class="site-mobile-socials" aria-label="Social media links">
+          {settings.instagram_url && <a href={settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a>}
+          {settings.facebook_url && <a href={settings.facebook_url} target="_blank" rel="noreferrer">Facebook</a>}
+        </div>
+      </div>
+    </header>
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -277,5 +210,30 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
       </a>
     )}
     <Viewer />
+    <script>
+      const siteMenuToggle = document.querySelector<HTMLButtonElement>("[data-site-menu-toggle]");
+      const siteMobileMenu = document.querySelector<HTMLElement>("[data-site-mobile-menu]");
+      const siteMenuClose = document.querySelector<HTMLButtonElement>("[data-site-menu-close]");
+
+      // Keep the mobile navigation state, accessibility attributes, and page scroll in sync.
+      const setSiteMenuOpen = (open: boolean) => {
+        if (!siteMenuToggle || !siteMobileMenu) return;
+        siteMenuToggle.setAttribute("aria-expanded", String(open));
+        siteMenuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        siteMobileMenu.hidden = !open;
+        document.body.classList.toggle("site-menu-is-open", open);
+        if (open) siteMenuClose?.focus();
+        else siteMenuToggle.focus();
+      };
+
+      siteMenuToggle?.addEventListener("click", () => {
+        setSiteMenuOpen(siteMenuToggle.getAttribute("aria-expanded") !== "true");
+      });
+      siteMenuClose?.addEventListener("click", () => setSiteMenuOpen(false));
+      siteMobileMenu?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setSiteMenuOpen(false)));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && siteMenuToggle?.getAttribute("aria-expanded") === "true") setSiteMenuOpen(false);
+      });
+    </script>
   </body>
 </html>
