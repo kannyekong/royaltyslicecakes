@@ -4,7 +4,16 @@ import PageHeading from '../components/PageHeading.astro';
 import { getSiteSettings } from '../lib/supabase';
 const settings = await getSiteSettings();
 const phone = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : null;
-const cakeImage = settings.about_image_url || settings.hero_image_url;
+const cakeImages =
+  Array.isArray(settings.about_image_urls) && settings.about_image_urls.length
+    ? settings.about_image_urls
+    : settings.about_image_url
+      ? [settings.about_image_url]
+      : Array.isArray(settings.hero_image_urls) && settings.hero_image_urls.length
+        ? settings.hero_image_urls
+        : settings.hero_image_url
+          ? [settings.hero_image_url]
+          : [];
 ---
 
 <Layout
@@ -17,8 +26,32 @@ const cakeImage = settings.about_image_url || settings.hero_image_url;
     intro="Tell us about your celebration, preferred date, size, flavour and design ideas."
   />
   <section class="wrap section two-col">
-    {cakeImage ? (
-      <img src={cakeImage} alt="A cake made by the bakery" />
+    {cakeImages.length ? (
+      <div
+        class="cake-image-carousel"
+        data-cake-carousel
+        data-cake-images={JSON.stringify(cakeImages)}
+        aria-label="Custom cake gallery"
+      >
+        <img src={cakeImages[0]} alt="A cake made by the bakery" data-cake-image />
+        {cakeImages.length > 1 && (
+          <>
+            <button type="button" class="cake-carousel-control cake-carousel-prev" data-cake-prev aria-label="Previous cake image">‹</button>
+            <button type="button" class="cake-carousel-control cake-carousel-next" data-cake-next aria-label="Next cake image">›</button>
+            <div class="cake-carousel-dots" aria-label="Choose a cake image">
+              {cakeImages.map((_, index) => (
+                <button
+                  type="button"
+                  class:list={['cake-carousel-dot', { active: index === 0 }]}
+                  data-cake-dot={index}
+                  aria-label={`Show cake image ${index + 1}`}
+                  aria-current={index === 0 ? 'true' : undefined}
+                ></button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     ) : (
       <div class="product-image-placeholder">Celebration cakes</div>
     )}
@@ -42,4 +75,113 @@ const cakeImage = settings.about_image_url || settings.hero_image_url;
       </div>
     </div>
   </section>
+  <style is:global>
+    body.bakery .cake-image-carousel {
+      position: relative;
+      width: 100%;
+      height: 470px;
+      min-width: 0;
+      overflow: hidden;
+      background: #eee5dc;
+    }
+    body.bakery .cake-image-carousel > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    body.bakery .cake-carousel-control {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 50%;
+      background: rgba(255,255,255,.94);
+      color: #49352c;
+      box-shadow: 0 4px 16px rgba(30,20,15,.2);
+      font: 500 27px/1 Arial, sans-serif;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+    body.bakery .cake-carousel-prev { left: 16px; }
+    body.bakery .cake-carousel-next { right: 16px; }
+    body.bakery .cake-carousel-dots {
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 16px;
+      left: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+    }
+    body.bakery .cake-carousel-dot {
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      border: 1px solid #fff;
+      border-radius: 50%;
+      background: rgba(255,255,255,.55);
+      box-shadow: 0 1px 5px rgba(0,0,0,.25);
+      cursor: pointer;
+    }
+    body.bakery .cake-carousel-dot.active {
+      width: 23px;
+      border-radius: 10px;
+      background: #fff;
+    }
+    @media (max-width: 700px) {
+      body.bakery .cake-image-carousel { height: 300px; }
+      body.bakery .cake-carousel-control { width: 40px; height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.bakery .cake-carousel-control { transition: none; }
+    }
+  </style>
 </Layout>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-cake-carousel]');
+  const carouselImage = carousel?.querySelector<HTMLImageElement>('[data-cake-image]');
+  const images: string[] = carousel?.dataset.cakeImages
+    ? JSON.parse(carousel.dataset.cakeImages)
+    : [];
+  const dots = carousel?.querySelectorAll<HTMLButtonElement>('[data-cake-dot]') ?? [];
+
+  if (carousel && carouselImage && images.length > 1) {
+    let activeIndex = 0;
+    // Change the visible image and keep the active pagination indicator in sync.
+    const showImage = (nextIndex: number) => {
+      activeIndex = (nextIndex + images.length) % images.length;
+      carouselImage.src = images[activeIndex];
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === activeIndex);
+        if (index === activeIndex) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+
+    carousel.querySelector('[data-cake-prev]')?.addEventListener('click', () => showImage(activeIndex - 1));
+    carousel.querySelector('[data-cake-next]')?.addEventListener('click', () => showImage(activeIndex + 1));
+    dots.forEach((dot) => dot.addEventListener('click', () => showImage(Number(dot.dataset.cakeDot))));
+    let timer = window.setInterval(() => showImage(activeIndex + 1), 5000);
+    // Pause automatic rotation while visitors interact with or inspect the gallery.
+    carousel.addEventListener('mouseenter', () => window.clearInterval(timer));
+    carousel.addEventListener('mouseleave', () => {
+      window.clearInterval(timer);
+      timer = window.setInterval(() => showImage(activeIndex + 1), 5000);
+    });
+    carousel.addEventListener('focusin', () => window.clearInterval(timer));
+    carousel.addEventListener('focusout', () => {
+      window.clearInterval(timer);
+      timer = window.setInterval(() => showImage(activeIndex + 1), 5000);
+    });
+  }
+</script>
