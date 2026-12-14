@@ -36,7 +36,7 @@ const productName = custom ? 'Custom cake enquiry' : product.name;
         <h2>{productName}</h2>
         {!custom && (
           <>
-            <p class="price">{formatNaira(product.price_kobo, product.price_label)}</p>
+            <p class="price">N{formatNaira(product.price_kobo, product.price_label)}</p>
             {product.short_description && <p>{product.short_description}</p>}
             {product.description && <p>{product.description}</p>}
           </>
