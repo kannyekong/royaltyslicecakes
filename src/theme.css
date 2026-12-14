@@ -1500,6 +1500,11 @@ body.bakery .shop-hero > img {
   transform-origin: center center;
   background: #19082d;
 }
+@media (max-width: 700px) {
+  body.bakery .shop-hero > img {
+    transform: none;
+  }
+}
 body.bakery .shop-hero .hero-card {
   background: linear-gradient(
     90deg,
