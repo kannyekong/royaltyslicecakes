@@ -79,7 +79,8 @@ export async function sendInvoiceEmail(invoice: any, items: any[], siteSettings:
       <p style="margin:28px 0;"><a href="${invoiceUrl}" style="background:#4f016c;color:#fff;padding:14px 22px;text-decoration:none;border-radius:6px;">View invoice & pay</a></p>
       <p style="font-size:13px;color:#666;">You can also open this link in your browser to download or print the invoice.</p>
     </div>`;
-  const response = await fetch('https://api.resend.com/emails', {
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -90,11 +91,14 @@ export async function sendInvoiceEmail(invoice: any, items: any[], siteSettings:
       text: `Your invoice ${invoice.invoice_number} is ready. View and pay securely: ${invoiceUrl}. Total: ${formatNairaKobo(invoice.total_kobo)}.`,
     }),
   });
-  if (!response.ok) {
-    const detail = await response.text();
-    return { status: 'failed' as const, error: detail.slice(0, 500) };
+    if (!response.ok) {
+      const detail = await response.text();
+      return { status: 'failed' as const, error: detail.slice(0, 500) };
+    }
+    return { status: 'sent' as const, error: null };
+  } catch (error) {
+    return { status: 'failed' as const, error: error instanceof Error ? error.message : 'Email provider request failed.' };
   }
-  return { status: 'sent' as const, error: null };
 }
 
 /** Escape customer and invoice text before inserting it into an HTML email. */
