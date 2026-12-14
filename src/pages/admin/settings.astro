@@ -347,6 +347,7 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
       if (hex) hex.value = originalTheme[key as keyof typeof originalTheme];
     });
     updateThemePreview();
+    themeForm?.requestSubmit();
   });
   updateThemePreview();
 </script>
