@@ -1448,3 +1448,45 @@ body.bakery .floating-whatsapp {
   font-family: 'DM Sans', sans-serif !important;
   font-weight: 700;
 }
+
+
+/* Royalty Slice Cakes typography: warm editorial Lora + friendly Nunito Sans. */
+body.bakery,
+body.bakery * { font-family: 'Nunito Sans', sans-serif !important; }
+body.bakery h1,
+body.bakery h2,
+body.bakery h3,
+body.bakery h4,
+body.bakery .brand,
+body.bakery .footer-brand,
+body.bakery .shop-hero .hero-card h1,
+body.bakery .section-heading h2,
+body.bakery .page-heading h1 {
+  font-family: 'Lora', Georgia, serif !important;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+body.bakery p,
+body.bakery li,
+body.bakery label,
+body.bakery input,
+body.bakery select,
+body.bakery textarea,
+body.bakery button,
+body.bakery a { font-family: 'Nunito Sans', sans-serif !important; }
+body.bakery .eyebrow,
+body.bakery .site-desktop-nav,
+body.bakery .site-mobile-menu-brand {
+  font-family: 'Nunito Sans', sans-serif !important;
+  font-weight: 800;
+  letter-spacing: .07em;
+}
+body.bakery .shop-hero .hero-card h1 {
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+body.bakery .floating-whatsapp {
+  font-family: 'Nunito Sans', sans-serif !important;
+  font-weight: 800;
+}
