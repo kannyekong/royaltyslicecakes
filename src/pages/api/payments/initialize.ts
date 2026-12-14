@@ -15,6 +15,20 @@ export const POST: APIRoute = async ({ request }) => {
   if (invoice.due_at && new Date(invoice.due_at).getTime() < Date.now()) return Response.json({ error: 'This invoice has expired. Please contact the bakery.' }, { status: 409 });
   const { data: existingPayments } = await supabase.from('invoice_payments').select('id').eq('invoice_id', invoice.id).eq('status', 'successful').limit(1);
   if (existingPayments?.length) return Response.json({ error: 'A payment has already been recorded for this invoice.' }, { status: 409 });
+
+  // Reuse an existing Paystack checkout session to avoid opening multiple chargeable sessions for one invoice.
+  const { data: pendingPayment } = await supabase
+    .from('invoice_payments')
+    .select('metadata')
+    .eq('invoice_id', invoice.id)
+    .eq('method', 'paystack')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const existingAuthorizationUrl = pendingPayment?.metadata?.authorization_url;
+  if (existingAuthorizationUrl) return Response.json({ authorizationUrl: existingAuthorizationUrl });
+  if (pendingPayment) return Response.json({ error: 'A payment session is already pending for this invoice. Please refresh the invoice or contact the bakery before trying again.' }, { status: 409 });
   if (!invoice.customer_email) return Response.json({ error: 'Please contact the bakery to update the email address on this invoice before paying online.' }, { status: 400 });
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
   const response = await fetch('https://api.paystack.co/transaction/initialize', {
@@ -37,7 +51,7 @@ export const POST: APIRoute = async ({ request }) => {
   const { error: paymentRecordError } = await supabase.from('invoice_payments').insert({
     invoice_id: invoice.id, method: 'paystack', amount_kobo: invoice.total_kobo,
     status: 'pending', reference: result.data.reference, recorded_by_type: 'paystack',
-    metadata: { authorization_code: result.data.access_code },
+    metadata: { authorization_code: result.data.access_code, authorization_url: result.data.authorization_url },
   });
   if (paymentRecordError) {
     console.error('Could not save Paystack payment reference:', paymentRecordError.message);
