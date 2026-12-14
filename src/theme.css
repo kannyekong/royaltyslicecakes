@@ -1402,3 +1402,49 @@ body.bakery .site-mobile-menu-brand .site-header-logo {
     font-size: 1rem !important;
   }
 }
+
+
+/* Royalty Slice Cakes typography system: editorial serif headings + clean sans-serif UI. */
+body.bakery,
+body.bakery * {
+  font-family: 'DM Sans', sans-serif !important;
+}
+body.bakery h1,
+body.bakery h2,
+body.bakery h3,
+body.bakery h4,
+body.bakery .brand,
+body.bakery .footer-brand,
+body.bakery .shop-hero .hero-card h1,
+body.bakery .section-heading h2,
+body.bakery .page-heading h1 {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+body.bakery p,
+body.bakery li,
+body.bakery label,
+body.bakery input,
+body.bakery select,
+body.bakery textarea,
+body.bakery button,
+body.bakery a {
+  font-family: 'DM Sans', sans-serif !important;
+}
+body.bakery .eyebrow,
+body.bakery .site-desktop-nav,
+body.bakery .site-mobile-menu-brand {
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+body.bakery .shop-hero .hero-card h1 {
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+body.bakery .floating-whatsapp {
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 700;
+}
