@@ -34,10 +34,14 @@ export const POST: APIRoute = async ({ request }) => {
     console.error('Paystack initialization failed:', result.message);
     return Response.json({ error: 'Paystack could not initialize this payment. Please try again.' }, { status: 502 });
   }
-  await supabase.from('invoice_payments').insert({
+  const { error: paymentRecordError } = await supabase.from('invoice_payments').insert({
     invoice_id: invoice.id, method: 'paystack', amount_kobo: invoice.total_kobo,
     status: 'pending', reference: result.data.reference, recorded_by_type: 'paystack',
     metadata: { authorization_code: result.data.access_code },
   });
+  if (paymentRecordError) {
+    console.error('Could not save Paystack payment reference:', paymentRecordError.message);
+    return Response.json({ error: 'We could not prepare this payment safely. Please try again.' }, { status: 500 });
+  }
   return Response.json({ authorizationUrl: result.data.authorization_url });
 };
