@@ -41,14 +41,13 @@ const displayProducts = featured.length ? featured : products.slice(0, 6);
     )}
     <div class="hero-card">
       <span class="eyebrow">Welcome to {settings.business_name}</span>
-      <h1>
-        {settings.hero_title} <Crown size={40} style="color:#F6A803" />
-      </h1>
+      <h1>{settings.hero_title}</h1>
       <p>{settings.hero_description}</p>
-      <a class="button" href="/menu">
-        Explore our menu →
-      </a>
-    </div>
+      <div class="hero-actions">
+        <a class="button hero-primary-button" href="/cakes">Order a cake</a>
+        <a class="outline-button hero-secondary-button" href="/menu">Explore our menu →</a>
+      </div>
+    </div>>
   </section>
   <div class="hours-strip">
     <div class="wrap">
