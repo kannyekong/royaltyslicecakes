@@ -33,7 +33,7 @@ create table if not exists public.invoices (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists invoices_order_id_idx on public.invoices(order_id);
+create unique index if not exists invoices_order_id_unique_idx on public.invoices(order_id);
 create index if not exists invoices_status_created_idx on public.invoices(status, created_at desc);
 create index if not exists invoices_public_token_idx on public.invoices(public_token);
 
