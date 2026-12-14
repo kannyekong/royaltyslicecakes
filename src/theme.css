@@ -1555,3 +1555,53 @@ body.bakery .about-cta span {
   font-size: 1.2em;
   line-height: 1;
 }
+
+
+/* Icon-led contact and store information strip on the homepage. */
+body.bakery .hours-strip .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+body.bakery .hours-strip .hours-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: inherit;
+  line-height: 1.35;
+}
+body.bakery .hours-strip .hours-strip-item > svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  color: #2b1346;
+}
+body.bakery .hours-strip .hours-strip-store {
+  flex: 0 0 auto;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  font-weight: 700;
+}
+body.bakery .hours-strip .hours-strip-store:hover {
+  opacity: .78;
+}
+@media (max-width: 760px) {
+  body.bakery .hours-strip {
+    padding: 18px 0;
+  }
+  body.bakery .hours-strip .wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  body.bakery .hours-strip .hours-strip-item {
+    width: 100%;
+    gap: 12px;
+    font-size: 1rem;
+  }
+  body.bakery .hours-strip .hours-strip-store {
+    width: fit-content;
+  }
+}
