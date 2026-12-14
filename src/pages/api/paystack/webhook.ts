@@ -35,6 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
   const paidAt = verification.data.paid_at || new Date().toISOString();
   await supabase.from('invoice_payments').update({ status: 'successful', paid_at: paidAt, metadata: verification.data }).eq('id', payment.id);
   await supabase.from('invoices').update({ status: 'paid', paid_at: paidAt, updated_at: new Date().toISOString() }).eq('id', invoice.id);
+  await supabase.from('orders').update({ payment_status: 'paid' }).eq('id', invoice.order_id);
   await logInvoiceActivity(supabase, invoice.id, 'paystack_payment_verified', 'Paystack webhook payment verified successfully.', null, { reference });
   const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
   await sendPaymentReceiptEmail(supabase, payment, invoice, business?.business_name || 'Royalty Slice Cakes');
