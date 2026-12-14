@@ -1370,3 +1370,35 @@ body.bakery .site-mobile-menu-brand .site-header-logo {
 @media (max-width: 900px) {
   body.bakery .site-mobile-menu:not([hidden]) .site-mobile-menu-brand { display: flex; }
 }
+
+
+/* Show the bakery name beside the logo in the compact mobile header. */
+@media (max-width: 900px) {
+  body.bakery .site-header-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0;
+  }
+  body.bakery .site-header-brand span {
+    display: inline-block !important;
+    max-width: min(48vw, 230px);
+    overflow: hidden;
+    color: #f3d36b !important;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: clamp(1rem, 4vw, 1.3rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.bakery .site-header-logo {
+    flex: 0 0 42px;
+  }
+}
+@media (max-width: 380px) {
+  body.bakery .site-header-brand span {
+    max-width: 42vw;
+    font-size: 1rem !important;
+  }
+}
