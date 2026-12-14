@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getServiceClient, requireAdmin } from '../../../../../lib/supabase';
-import { logInvoiceActivity, nairaToKobo } from '../../../../../lib/invoices';
+import { logInvoiceActivity, nairaToKobo, sendPaymentReceiptEmail } from '../../../../../lib/invoices';
 
 /** Record a full, manually received payment with an administrator audit trail. */
 export const POST: APIRoute = async (context) => {
@@ -30,5 +30,7 @@ export const POST: APIRoute = async (context) => {
   const { error: updateError } = await supabase.from('invoices').update({ status: 'paid', paid_at: paidAt, updated_at: new Date().toISOString() }).eq('id', invoiceId);
   if (updateError) return Response.json({ error: 'Payment was recorded, but invoice status could not be updated. Please contact support.' }, { status: 500 });
   await logInvoiceActivity(supabase, invoiceId, 'manual_payment_confirmed', 'Administrator confirmed full payment.', admin.id, { method, amount_kobo: amountKobo, reference });
+  const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
+  await sendPaymentReceiptEmail(supabase, { id: paymentError ? null : reference, amount_kobo: amountKobo, reference }, { ...invoice, customer_email: invoice.customer_email }, business?.business_name || 'Royalty Slice Cakes');
   return Response.json({ ok: true });
 };
