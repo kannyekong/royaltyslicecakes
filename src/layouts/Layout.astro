@@ -73,10 +73,12 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
         </a>
 
         <nav class="site-desktop-nav" aria-label="Main navigation">
-          <a href="/" aria-current={page === '/' ? 'page' : undefined}>Home</a>
-          {pages.map((item) => (
-            <a href={`/${item.file}`} aria-current={page === item.file ? 'page' : undefined}>{item.label}</a>
-          ))}
+          <a href="/menu" aria-current={page === 'menu' ? 'page' : undefined}>Slice Cakes</a>
+          <a href="/cakes" aria-current={page === 'cakes' ? 'page' : undefined}>Celebration Cakes</a>
+          <a href="/order" aria-current={page === 'order' ? 'page' : undefined}>Custom Orders</a>
+          <a href="/menu" aria-current={page === 'menu' ? 'page' : undefined}>Pastries &amp; Treats</a>
+          <a href="/bakery#gallery">Gallery</a>
+          <a href="/bakery" aria-current={page === 'bakery' ? 'page' : undefined}>About</a>
         </nav>
 
         <div class="site-header-actions">
@@ -97,12 +99,12 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
       <div class="site-mobile-menu" id="site-mobile-menu" data-site-mobile-menu hidden>
         <button class="site-mobile-menu-close" type="button" data-site-menu-close aria-label="Close navigation menu"><X size={30} /></button>
         <nav aria-label="Mobile navigation">
-          <a href="/menu">Our menu</a>
-          <a href="/cakes">Celebration cakes</a>
-          <a href="/order">Custom orders</a>
-          <a href="/menu">Pastries &amp; treats</a>
+          <a href="/menu">Slice Cakes</a>
+          <a href="/cakes">Celebration Cakes</a>
+          <a href="/order">Custom Orders</a>
+          <a href="/menu">Pastries &amp; Treats</a>
+          <a href="/bakery#gallery">Gallery</a>
           <a href="/bakery">About</a>
-          <a href="/visit">Visit us</a>
         </nav>
         <div class="site-mobile-socials" aria-label="Social media links">
           {settings.instagram_url && <a href={settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a>}
