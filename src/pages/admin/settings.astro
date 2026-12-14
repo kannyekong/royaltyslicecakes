@@ -70,6 +70,43 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
         </div>
 
 
+        <section class="admin-panel admin-theme-panel">
+          <form id="site-theme-form" class="admin-form">
+            <h2>Brand colours</h2>
+            <p class="admin-help">Change the colours used throughout the public website and admin dashboard. Your changes are saved centrally and apply across the site.</p>
+            <div class="admin-theme-grid">
+              {[
+                ['primary', 'Primary brand colour', '#4B1479'],
+                ['accent', 'Accent / gold colour', '#E3B93C'],
+                ['button', 'Primary button background', '#7E22CE'],
+                ['button_text', 'Primary button text', '#FFFFFF'],
+                ['secondary_button', 'Secondary button colour', '#4B1479'],
+                ['page_background', 'Page background', '#FFFFFF'],
+                ['surface', 'Card and panel background', '#FFFFFF'],
+                ['text', 'Main text colour', '#25263A'],
+              ].map(([key, label, fallback]) => (
+                <div class="admin-theme-control">
+                  <label for={`theme-${key}`}>{label}</label>
+                  <div class="admin-theme-inputs">
+                    <input id={`theme-${key}`} name={key} type="color" value={settings.theme_config?.[key] ?? fallback} />
+                    <input aria-label={`${label} HEX value`} data-theme-hex={key} type="text" value={settings.theme_config?.[key] ?? fallback} maxlength="7" pattern="^#[0-9A-Fa-f]{6}$" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="admin-theme-preview" id="admin-theme-preview">
+              <strong>Live preview</strong>
+              <span>Brand heading and accent</span>
+              <div><button type="button" class="admin-theme-preview-primary">Primary button</button><button type="button" class="admin-theme-preview-secondary">Secondary button</button></div>
+            </div>
+            <p class="admin-help" id="theme-save-status" role="status" aria-live="polite"></p>
+            <div class="admin-theme-actions">
+              <button class="admin-button" type="submit">Save brand colours</button>
+              <button class="admin-button admin-theme-reset" type="button" id="theme-reset">Reset to original colours</button>
+            </div>
+          </form>
+        </section>
+
         <section class="admin-panel">
           <form class="admin-form" action="/api/admin/settings" method="post" enctype="multipart/form-data" data-supabase-url={publicSupabaseUrl} data-supabase-key={publicSupabaseKey}>
             <h2>Business information</h2>
@@ -233,4 +270,83 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
       if (submitButton) submitButton.disabled = false;
     }
   });
+</script>
+
+<style>
+  .admin-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:22px 0}
+  .admin-theme-control{min-width:0}
+  .admin-theme-inputs{display:grid;grid-template-columns:58px 1fr;gap:10px;margin-top:7px}
+  .admin-theme-inputs input[type=color]{width:58px;height:46px;padding:4px;border:1px solid #dedee8;border-radius:9px;background:#fff;cursor:pointer}
+  .admin-theme-inputs input[type=text]{min-width:0;padding:11px 13px;border:1px solid #dedee8;border-radius:9px;font:inherit;text-transform:uppercase}
+  .admin-theme-preview{display:grid;gap:12px;padding:20px;border:1px solid #e8e8ef;border-radius:14px;background:var(--brand-page-background,#fff);color:var(--brand-text,#25263a)}
+  .admin-theme-preview>span{color:var(--brand-accent,#e3b93c);font-weight:700}
+  .admin-theme-preview>div,.admin-theme-actions{display:flex;flex-wrap:wrap;gap:12px}
+  .admin-theme-preview button{padding:10px 18px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:default}
+  .admin-theme-preview-primary{background:var(--brand-button,#7e22ce);color:var(--brand-button-text,#fff)}
+  .admin-theme-preview-secondary{background:transparent;border:2px solid var(--brand-secondary-button,#4b1479)!important;color:var(--brand-secondary-button,#4b1479)}
+  .admin-theme-reset{background:#626477!important}
+  @media(max-width:700px){.admin-theme-grid{grid-template-columns:1fr}.admin-theme-actions{flex-direction:column}.admin-theme-actions button{width:100%}}
+</style>
+
+<script>
+  // Keep the native colour picker and editable HEX field synchronized.
+  const themeForm = document.querySelector<HTMLFormElement>('#site-theme-form');
+  const themeStatus = document.querySelector<HTMLElement>('#theme-save-status');
+  const themeKeys = ['primary','accent','button','button_text','secondary_button','page_background','surface','text'];
+  const originalTheme = { primary:'#4B1479',accent:'#E3B93C',button:'#7E22CE',button_text:'#FFFFFF',secondary_button:'#4B1479',page_background:'#FFFFFF',surface:'#FFFFFF',text:'#25263A' };
+
+  // Apply the selected palette to the preview immediately without saving it.
+  const updateThemePreview = () => {
+    if (!themeForm) return;
+    const values = Object.fromEntries(themeKeys.map((key) => [key, (themeForm.elements.namedItem(key) as HTMLInputElement).value]));
+    const preview = document.querySelector<HTMLElement>('#admin-theme-preview');
+    if (!preview) return;
+    preview.style.setProperty('--brand-accent', values.accent);
+    preview.style.setProperty('--brand-button', values.button);
+    preview.style.setProperty('--brand-button-text', values.button_text);
+    preview.style.setProperty('--brand-secondary-button', values.secondary_button);
+    preview.style.setProperty('--brand-page-background', values.page_background);
+    preview.style.setProperty('--brand-text', values.text);
+  };
+
+  themeKeys.forEach((key) => {
+    const picker = themeForm?.elements.namedItem(key) as HTMLInputElement | null;
+    const hex = themeForm?.querySelector<HTMLInputElement>(`[data-theme-hex="${key}"]`);
+    picker?.addEventListener('input', () => { if (hex) hex.value = picker.value.toUpperCase(); updateThemePreview(); });
+    hex?.addEventListener('input', () => { if (/^#[0-9A-Fa-f]{6}$/.test(hex.value)) { if (picker) picker.value = hex.value; updateThemePreview(); } });
+    hex?.addEventListener('change', () => { if (!/^#[0-9A-Fa-f]{6}$/.test(hex.value)) { if (picker && hex) hex.value = picker.value.toUpperCase(); } });
+  });
+
+  themeForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const theme = Object.fromEntries(themeKeys.map((key) => [key, (themeForm.elements.namedItem(key) as HTMLInputElement).value]));
+    if (Object.values(theme).some((value) => !/^#[0-9A-Fa-f]{6}$/.test(value))) {
+      if (themeStatus) themeStatus.textContent = 'Please enter valid six-digit HEX colours.';
+      return;
+    }
+    const submit = themeForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    if (themeStatus) themeStatus.textContent = 'Saving brand colours…';
+    try {
+      const response = await fetch('/api/admin/theme', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(theme) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not save brand colours.');
+      if (themeStatus) themeStatus.textContent = 'Brand colours saved. Applying the new theme…';
+      window.location.reload();
+    } catch (error) {
+      if (themeStatus) themeStatus.textContent = error instanceof Error ? error.message : 'Could not save brand colours.';
+      if (submit) submit.disabled = false;
+    }
+  });
+
+  document.querySelector<HTMLButtonElement>('#theme-reset')?.addEventListener('click', () => {
+    themeKeys.forEach((key) => {
+      const picker = themeForm?.elements.namedItem(key) as HTMLInputElement | null;
+      const hex = themeForm?.querySelector<HTMLInputElement>(`[data-theme-hex="${key}"]`);
+      if (picker) picker.value = originalTheme[key as keyof typeof originalTheme];
+      if (hex) hex.value = originalTheme[key as keyof typeof originalTheme];
+    });
+    updateThemePreview();
+  });
+  updateThemePreview();
 </script>
