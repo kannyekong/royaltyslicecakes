@@ -1239,3 +1239,108 @@ body.bakery .site-mobile-menu[hidden] { display: none !important; }
   body.bakery .site-header-actions { gap: 10px; }
   body.bakery .site-mobile-menu:not([hidden]) { padding-inline: 22px; }
 }
+
+
+/* Homepage hero treatment paired with the refreshed purple-and-gold navigation. */
+body.bakery .shop-hero {
+  height: min(720px, calc(100svh - 84px));
+  min-height: 540px;
+  overflow: hidden;
+  background: #19082d;
+}
+body.bakery .shop-hero > img {
+  display: block;
+  filter: none;
+  object-position: center;
+}
+body.bakery .shop-hero .hero-card {
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(34px, 7vw, 110px);
+  background: linear-gradient(90deg, rgba(25, 8, 45, .92) 0%, rgba(25, 8, 45, .72) 52%, rgba(25, 8, 45, .2) 100%);
+  text-align: left;
+}
+body.bakery .shop-hero .hero-card .eyebrow {
+  color: #f3d36b;
+  font-size: clamp(.8rem, 1.1vw, 1rem);
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+body.bakery .shop-hero .hero-card h1 {
+  max-width: 11ch;
+  margin: 0;
+  color: #fff;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: clamp(3rem, 6.2vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -.025em;
+}
+body.bakery .shop-hero .hero-card p {
+  max-width: 34rem;
+  margin: 18px 0 8px;
+  color: #f4eefa;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  line-height: 1.55;
+}
+body.bakery .shop-hero .hero-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+body.bakery .shop-hero .hero-actions .hero-primary-button {
+  min-height: 54px;
+  padding: 13px 30px;
+  border: 2px solid #e3b93c;
+  border-radius: 0;
+  background: #e3b93c;
+  color: #2b1346;
+  font-weight: 800;
+}
+body.bakery .shop-hero .hero-actions .hero-primary-button:hover {
+  background: #f3d36b;
+  border-color: #f3d36b;
+}
+body.bakery .shop-hero .hero-actions .hero-secondary-button {
+  min-height: 54px;
+  padding: 12px 24px;
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+body.bakery .shop-hero .hero-actions .hero-secondary-button:hover {
+  background: rgba(255,255,255,.14);
+}
+body.bakery.site-menu-is-open { overflow: hidden; }
+@media (max-width: 700px) {
+  body.bakery .shop-hero {
+    height: calc(100svh - 60px);
+    min-height: 500px;
+    max-height: 760px;
+  }
+  body.bakery .shop-hero .hero-card {
+    padding: 34px 25px 95px;
+    background: linear-gradient(180deg, rgba(25,8,45,.68) 0%, rgba(25,8,45,.78) 45%, rgba(25,8,45,.9) 100%);
+  }
+  body.bakery .shop-hero .hero-card h1 {
+    max-width: 12ch;
+    font-size: clamp(2.65rem, 12vw, 4rem);
+  }
+  body.bakery .shop-hero .hero-card p { font-size: 1.05rem; }
+  body.bakery .shop-hero .hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: min(100%, 290px);
+  }
+  body.bakery .shop-hero .hero-actions a { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.bakery .site-header *,
+  body.bakery .site-mobile-menu * { transition: none !important; }
+}
