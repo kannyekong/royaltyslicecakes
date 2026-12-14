@@ -1530,10 +1530,10 @@ body.bakery .about-cta {
   min-height: 52px;
   margin-top: 8px;
   padding: 13px 25px;
-  border: 2px solid #e3b93c;
+  border: 2px solid #000;
   border-radius: 0;
-  background: #e3b93c;
-  color: #2b1346 !important;
+  background: #000;
+  color: #fff !important;
   font-family: 'Nunito Sans', sans-serif !important;
   font-size: 1rem;
   font-weight: 800;
@@ -1542,13 +1542,13 @@ body.bakery .about-cta {
   transition: background .2s ease, border-color .2s ease, transform .2s ease;
 }
 body.bakery .about-cta:hover {
-  border-color: #f3d36b;
-  background: #f3d36b;
-  color: #2b1346 !important;
+  border-color: #333;
+  background: #333;
+  color: #fff !important;
   transform: translateY(-2px);
 }
 body.bakery .about-cta:focus-visible {
-  outline: 3px solid #2b1346;
+  outline: 3px solid #000;
   outline-offset: 3px;
 }
 body.bakery .about-cta span {
