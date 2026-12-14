@@ -341,3 +341,27 @@
   border-color: #fed7aa !important;
   color: #f97316 !important;
 }
+
+
+/* Shared brand palette overrides for every admin dashboard screen. */
+.admin-body { background: var(--brand-page-background, #f7f7fb); color: var(--brand-text, #25263a); }
+.admin-topbar { border-bottom-color: color-mix(in srgb, var(--brand-primary, #4b1479) 14%, white); }
+.admin-sidebar a.active,
+.admin-sidebar a:hover { background: color-mix(in srgb, var(--brand-primary, #4b1479) 10%, white); color: var(--brand-primary, #4b1479); }
+.admin-button,
+.admin-main button[type="submit"],
+.admin-form button[type="submit"] { background: var(--brand-button, #7e22ce); border-color: var(--brand-button, #7e22ce); color: var(--brand-button-text, #fff); }
+.admin-button:hover,
+.admin-main button[type="submit"]:hover,
+.admin-form button[type="submit"]:hover { filter: brightness(1.08); }
+.admin-panel,
+.admin-card,
+.admin-stat-card { background-color: var(--brand-surface, #fff); }
+.admin-main a:not(.admin-button),
+.admin-main .admin-link { color: var(--brand-primary, #4b1479); }
+.admin-main h1,
+.admin-main h2,
+.admin-main h3 { color: var(--brand-text, #25263a); }
+.admin-main input:focus,
+.admin-main textarea:focus,
+.admin-main select:focus { border-color: var(--brand-primary, #4b1479); outline-color: var(--brand-primary, #4b1479); }
