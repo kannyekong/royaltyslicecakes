@@ -64,6 +64,7 @@ create table if not exists public.invoice_payments (
   created_at timestamptz not null default now()
 );
 create index if not exists invoice_payments_invoice_idx on public.invoice_payments(invoice_id, paid_at desc);
+create unique index if not exists invoice_payments_one_successful_per_invoice_idx on public.invoice_payments(invoice_id) where status = 'successful';
 
 create table if not exists public.payment_events (
   id uuid primary key default gen_random_uuid(),
