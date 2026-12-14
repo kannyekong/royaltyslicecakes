@@ -20,7 +20,9 @@ export const POST: APIRoute = async (context) => {
   if (invoice.status === 'cancelled') return Response.json({ error: 'Cancelled invoices cannot be paid.' }, { status: 409 });
   if (amountKobo !== Number(invoice.total_kobo)) return Response.json({ error: 'Manual payment must equal the full invoice total. Partial payments are not supported.' }, { status: 400 });
   const reference = String(body.reference ?? '').trim() || `MANUAL-${crypto.randomUUID()}`;
-  const paidAt = body.paidAt ? new Date(body.paidAt).toISOString() : new Date().toISOString();
+  const parsedPaidAt = body.paidAt ? new Date(body.paidAt) : new Date();
+  if (Number.isNaN(parsedPaidAt.getTime())) return Response.json({ error: 'Enter a valid payment date.' }, { status: 400 });
+  const paidAt = parsedPaidAt.toISOString();
   const { data: savedPayment, error: paymentError } = await supabase.from('invoice_payments').insert({
     invoice_id: invoiceId, method, amount_kobo: amountKobo, status: 'successful',
     reference, paid_at: paidAt, recorded_by: admin.id, recorded_by_type: 'admin',
