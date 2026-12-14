@@ -105,22 +105,28 @@ function escapeHtml(value: unknown): string {
 }
 
 /** Email a receipt after a payment is confirmed; mark it sent only after the provider accepts it. */
+/** Email a receipt after a payment is confirmed; mark it sent only after the provider accepts it. */
 export async function sendPaymentReceiptEmail(supabase: SupabaseClient, payment: any, invoice: any, businessName: string) {
   const apiKey = import.meta.env.RESEND_API_KEY;
   const from = import.meta.env.INVOICE_FROM_EMAIL;
-  if (!invoice.customer_email || !apiKey || !from || payment.receipt_email_sent_at) return;
+  if (!invoice.customer_email || !apiKey || !from || !payment?.id || payment.receipt_email_sent_at) return;
   const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://www.royaltyslicecakes.com').replace(/\/$/, '');
   const invoiceUrl = `${siteUrl}/invoice/${invoice.public_token}`;
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from,
-      to: [invoice.customer_email],
-      subject: `Payment receipt for ${invoice.invoice_number}`,
-      html: `<div style="font-family:Arial,sans-serif;color:#25212a;max-width:600px;margin:auto"><h1 style="color:#4f016c">${escapeHtml(businessName)}</h1><h2>Payment received</h2><p>We have confirmed your payment for invoice <strong>${escapeHtml(invoice.invoice_number)}</strong>.</p><p>Amount received: <strong>${formatNairaKobo(payment.amount_kobo)}</strong></p><p>Payment reference: ${escapeHtml(payment.reference || 'Manual payment')}</p><p><a href="${invoiceUrl}">View your paid invoice</a></p><p>Thank you for choosing us.</p></div>`,
-      text: `Payment received for invoice ${invoice.invoice_number}. Amount: ${formatNairaKobo(payment.amount_kobo)}. View: ${invoiceUrl}`,
-    }),
-  });
-  if (response.ok) await supabase.from('invoice_payments').update({ receipt_email_sent_at: new Date().toISOString() }).eq('id', payment.id);
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from,
+        to: [invoice.customer_email],
+        subject: `Payment receipt for ${invoice.invoice_number}`,
+        html: `<div style="font-family:Arial,sans-serif;color:#25212a;max-width:600px;margin:auto"><h1 style="color:#4f016c">${escapeHtml(businessName)}</h1><h2>Payment received</h2><p>We have confirmed your payment for invoice <strong>${escapeHtml(invoice.invoice_number)}</strong>.</p><p>Amount received: <strong>${formatNairaKobo(payment.amount_kobo)}</strong></p><p>Payment reference: ${escapeHtml(payment.reference || 'Manual payment')}</p><p><a href="${invoiceUrl}">View your paid invoice</a></p><p>Thank you for choosing us.</p></div>`,
+        text: `Payment received for invoice ${invoice.invoice_number}. Amount: ${formatNairaKobo(payment.amount_kobo)}. View: ${invoiceUrl}`,
+      }),
+    });
+    if (response.ok) await supabase.from('invoice_payments').update({ receipt_email_sent_at: new Date().toISOString() }).eq('id', payment.id);
+    else console.error('Payment receipt email failed:', (await response.text()).slice(0, 400));
+  } catch (error) {
+    console.error('Payment receipt email error:', error);
+  }
 }
