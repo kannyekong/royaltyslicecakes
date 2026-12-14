@@ -1589,8 +1589,18 @@ body.bakery .hours-strip .hours-strip-store {
   font-weight: 700;
   text-decoration: none;
 }
-body.bakery .hours-strip .hours-strip-store-label,
+body.bakery .hours-strip .hours-strip-store-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  text-decoration: none !important;
+}
 body.bakery .hours-strip .hours-strip-store-arrow {
+  display: inline-block;
+  flex: 0 0 auto;
+  white-space: nowrap;
   text-decoration: none !important;
 }
 body.bakery .hours-strip .hours-strip-store:hover {
