@@ -100,3 +100,5 @@ alter table public.invoice_activity_logs enable row level security;
 alter table public.orders
   add column if not exists payment_status text not null default 'unpaid'
   check (payment_status in ('unpaid','paid'));
+
+alter table public.invoice_payments add column if not exists receipt_email_sent_at timestamptz;
