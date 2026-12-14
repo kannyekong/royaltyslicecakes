@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Search, Filter, Download, Trash2 } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Search, Filter, Download, Trash2 , FileText } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
@@ -32,6 +32,7 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 <a href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
 <a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
 <a class="active" href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
+<a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a>
 <a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
