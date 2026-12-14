@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getServiceClient } from '../../../lib/supabase';
-import { logInvoiceActivity } from '../../../lib/invoices';
+import { logInvoiceActivity, sendPaymentReceiptEmail } from '../../../lib/invoices';
 
 async function verifyAndRecord(reference: string) {
   const secret = import.meta.env.PAYSTACK_SECRET_KEY;
@@ -17,6 +17,8 @@ async function verifyAndRecord(reference: string) {
   await supabase.from('invoice_payments').update({ status: 'successful', paid_at: result.data.paid_at || new Date().toISOString(), metadata: result.data }).eq('id', payment.id);
   await supabase.from('invoices').update({ status: 'paid', paid_at: result.data.paid_at || new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', invoice.id);
   await logInvoiceActivity(supabase, invoice.id, 'paystack_payment_verified', 'Paystack payment verified successfully.', null, { reference });
+  const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
+  await sendPaymentReceiptEmail(supabase, payment, invoice, business?.business_name || 'Royalty Slice Cakes');
   return { ok: true };
 }
 
