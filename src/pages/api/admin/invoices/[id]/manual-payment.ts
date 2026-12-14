@@ -21,7 +21,7 @@ export const POST: APIRoute = async (context) => {
   if (amountKobo !== Number(invoice.total_kobo)) return Response.json({ error: 'Manual payment must equal the full invoice total. Partial payments are not supported.' }, { status: 400 });
   const reference = String(body.reference ?? '').trim() || `MANUAL-${crypto.randomUUID()}`;
   const paidAt = body.paidAt ? new Date(body.paidAt).toISOString() : new Date().toISOString();
-  const { error: paymentError } = await supabase.from('invoice_payments').insert({
+  const { data: savedPayment, error: paymentError } = await supabase.from('invoice_payments').insert({
     invoice_id: invoiceId, method, amount_kobo: amountKobo, status: 'successful',
     reference, paid_at: paidAt, recorded_by: admin.id, recorded_by_type: 'admin',
     note: String(body.note ?? '').trim().slice(0, 1000) || null,
@@ -31,6 +31,6 @@ export const POST: APIRoute = async (context) => {
   if (updateError) return Response.json({ error: 'Payment was recorded, but invoice status could not be updated. Please contact support.' }, { status: 500 });
   await logInvoiceActivity(supabase, invoiceId, 'manual_payment_confirmed', 'Administrator confirmed full payment.', admin.id, { method, amount_kobo: amountKobo, reference });
   const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
-  await sendPaymentReceiptEmail(supabase, { id: paymentError ? null : reference, amount_kobo: amountKobo, reference }, { ...invoice, customer_email: invoice.customer_email }, business?.business_name || 'Royalty Slice Cakes');
+  await sendPaymentReceiptEmail(supabase, savedPayment, { ...invoice, customer_email: invoice.customer_email }, business?.business_name || 'Royalty Slice Cakes');
   return Response.json({ ok: true });
 };
