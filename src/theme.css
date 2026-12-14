@@ -1402,33 +1402,3 @@ body.bakery .site-mobile-menu-brand .site-header-logo {
     font-size: 1rem !important;
   }
 }
-
-
-/* Live brand theme tokens: controlled from Admin > Website settings. */
-body.bakery { background: var(--brand-page-background, #fff); color: var(--brand-text, #25263a); }
-body.bakery .site-header { background: var(--brand-primary, #4b1479) !important; }
-body.bakery .site-header-gold-rule { background: var(--brand-accent, #e3b93c) !important; }
-body.bakery .site-header-brand,
-body.bakery .site-desktop-nav a:hover,
-body.bakery .site-desktop-nav a[aria-current="page"],
-body.bakery .site-header-call { color: var(--brand-accent, #e3b93c) !important; }
-body.bakery .site-header-order,
-body.bakery .shop-hero .hero-actions .hero-primary-button,
-body.bakery .button,
-body.bakery button[type="submit"] {
-  background: var(--brand-button, #7e22ce);
-  border-color: var(--brand-button, #7e22ce);
-  color: var(--brand-button-text, #fff);
-}
-body.bakery .shop-hero .hero-actions .hero-primary-button:hover,
-body.bakery .button:hover { filter: brightness(1.08); }
-body.bakery .shop-hero .hero-actions .hero-secondary-button,
-body.bakery .outline-button {
-  border-color: var(--brand-secondary-button, #4b1479);
-  color: var(--brand-secondary-button, #4b1479);
-}
-body.bakery .site-mobile-menu:not([hidden]) { background: var(--brand-primary, #4b1479); }
-body.bakery .site-mobile-menu nav a,
-body.bakery .site-mobile-menu-brand { color: var(--brand-accent, #e3b93c); }
-body.bakery .cta-band { background: var(--brand-primary, #4b1479); }
-body.bakery a:not(.button):not(.site-header-brand):not(.site-desktop-nav a):not(.site-mobile-menu a) { }
