@@ -10,7 +10,8 @@ This project uses Astro, Supabase and the Vercel adapter. It supports enquiry or
 - Order requests stored in Supabase and displayed in the admin dashboard.
 - Telegram notification to the bakery when an order is submitted.
 - Admin login, product/category management, image uploads and editable website details.
-- Admin-generated invoices with itemized quantities, fixed VAT, optional delivery charges and downloadable/printable invoice pages.\n- Secure invoice payment links, Paystack checkout, webhook verification and manual payment confirmation.
+- Admin-generated invoices with itemized quantities, fixed VAT, optional delivery charges and downloadable/printable invoice pages.
+- Secure invoice payment links, Paystack checkout, webhook verification and manual payment confirmation.
 
 ## 1. Create the Supabase project
 
@@ -60,7 +61,27 @@ Keep the bot token private. Store it only as a server-side environment variable;
 
 The bot must have received at least one message from the destination chat before it can send that chat a notification. For a one-to-one bakery alert, no webhook or group setup is required.
 
-## 5. Configure invoices, email and Paystack\n\nRun `supabase/migrations/202612150001_invoice_payments.sql` after the existing site migrations. This creates invoice, invoice item, payment, webhook-event and activity-log tables and adds the default VAT setting (7.5%) to `site_settings`.\n\nThe admin can change the fixed VAT rate in Website settings; each issued invoice stores its own VAT-rate snapshot. Partial payments are not supported. An invoice is payable only for its full total. Delivery may be included as an invoice charge; otherwise the customer-responsibility note is printed on the invoice.\n\nAdd these server-only environment variables in Vercel (and local `.env` for testing):\n\n```dotenv\nPAYSTACK_SECRET_KEY=YOUR_PAYSTACK_SECRET_KEY\nRESEND_API_KEY=YOUR_RESEND_API_KEY\nINVOICE_FROM_EMAIL=Royalty Slice Cakes <invoices@your-verified-domain.com>\n```\n\n`PAYSTACK_SECRET_KEY` must be the Paystack secret key (test key for test mode, live key for production). Never use a `PUBLIC_` prefix. In Paystack Dashboard, configure the webhook URL as `https://www.royaltyslicecakes.com/api/paystack/webhook`. The webhook verifies Paystack's signature and then independently verifies the transaction amount, currency and status before marking an invoice paid.\n\nInvoice emails use Resend. Verify the sending domain in Resend and set `INVOICE_FROM_EMAIL` to an address on that verified domain. If the Resend variables are absent, invoice generation still works and the admin can copy the secure link, but automatic email delivery will show as not configured.\n\nCustomer invoice links are unguessable UUID tokens. Public visitors can view only an invoice addressed by its token; invoice and payment records are otherwise accessed through authenticated admin routes or server-side service-role operations.\n\n## 6. Install and run locally
+## 5. Configure invoices, email and Paystack
+
+Run `supabase/migrations/202612150001_invoice_payments.sql` after the existing site migrations. This creates invoice, invoice item, payment, webhook-event and activity-log tables and adds the default VAT setting (7.5%) to `site_settings`.
+
+The admin can change the fixed VAT rate in Website settings; each issued invoice stores its own VAT-rate snapshot. Partial payments are not supported. An invoice is payable only for its full total. Delivery may be included as an invoice charge; otherwise the customer-responsibility note is printed on the invoice.
+
+Add these server-only environment variables in Vercel (and local `.env` for testing):
+
+```dotenv
+PAYSTACK_SECRET_KEY=YOUR_PAYSTACK_SECRET_KEY
+RESEND_API_KEY=YOUR_RESEND_API_KEY
+INVOICE_FROM_EMAIL=Royalty Slice Cakes <invoices@your-verified-domain.com>
+```
+
+`PAYSTACK_SECRET_KEY` must be the Paystack secret key (test key for test mode, live key for production). Never use a `PUBLIC_` prefix. In Paystack Dashboard, configure the webhook URL as `https://www.royaltyslicecakes.com/api/paystack/webhook`. The webhook verifies Paystack's signature and then independently verifies the transaction amount, currency and status before marking an invoice paid.
+
+Invoice emails use Resend. Verify the sending domain in Resend and set `INVOICE_FROM_EMAIL` to an address on that verified domain. If the Resend variables are absent, invoice generation still works and the admin can copy the secure link, but automatic email delivery will show as not configured.
+
+Customer invoice links are unguessable UUID tokens. Public visitors can view only an invoice addressed by its token; invoice and payment records are otherwise accessed through authenticated admin routes or server-side service-role operations.
+
+## 6. Install and run locally
 
 Use Node.js 22.23.4 or newer.
 
@@ -81,7 +102,8 @@ Open `http://localhost:4348`. Sign in at `/admin/login`.
 ## Operational notes
 
 - A submitted form is an order request, not a confirmed order. The bakery must contact the customer to confirm availability, final pricing and fulfilment.
-- An order enquiry is not an invoice. The bakery confirms final items, quantities, prices and delivery before issuing an invoice.\n- Paystack is the automated payment provider; webhook and server-side verification are authoritative. Admin manual payment confirmation records the administrator and reference.
+- An order enquiry is not an invoice. The bakery confirms final items, quantities, prices and delivery before issuing an invoice.
+- Paystack is the automated payment provider; webhook and server-side verification are authoritative. Admin manual payment confirmation records the administrator and reference.
 - The admin dashboard can update order status, but it does not send customer confirmations automatically.
 - Public product and settings reads are read-only. All order creation and admin writes go through server endpoints; the service-role key stays server-side.
 - The first admin must be provisioned manually in Supabase. There is no public admin registration page.
