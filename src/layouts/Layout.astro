@@ -14,6 +14,7 @@ interface Props {
 const { title, description, page, noindex = false } = Astro.props;
 const settings = await getSiteSettings();
 const siteName = settings.business_name || 'Your Bakery Name';
+const navSiteName = siteName.replace(/\\s*&\\s*confectionary/i, '').trim();
 const siteUrl = import.meta.env.PUBLIC_SITE_URL;
 const canonical = siteUrl && !noindex ? new URL(page, siteUrl).href : undefined;
 const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}` : null;
@@ -67,18 +68,15 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
     </a>
     <header class="site-header">
       <div class="site-header-inner wrap">
-        <a class="site-header-brand" href="/" aria-label={`${siteName} home`}>
+        <a class="site-header-brand" href="/" aria-label={`${navSiteName} home`}>
           <img src="/assets/images/royalty.png" width="52" height="52" alt="" class="site-header-logo" />
-          <span>{siteName}</span>
+          <span>{navSiteName}</span>
         </a>
 
         <nav class="site-desktop-nav" aria-label="Main navigation">
-          <a href="/menu" aria-current={page === 'menu' ? 'page' : undefined}>Slice Cakes</a>
-          <a href="/cakes" aria-current={page === 'cakes' ? 'page' : undefined}>Celebration Cakes</a>
-          <a href="/order" aria-current={page === 'order' ? 'page' : undefined}>Custom Orders</a>
-          <a href="/menu" aria-current={page === 'menu' ? 'page' : undefined}>Pastries &amp; Treats</a>
-          <a href="/bakery#gallery">Gallery</a>
-          <a href="/bakery" aria-current={page === 'bakery' ? 'page' : undefined}>About</a>
+          {pages.map((item) => (
+            <a href={`/${item.file}`} aria-current={page === item.file ? 'page' : undefined}>{item.label}</a>
+          ))}
         </nav>
 
         <div class="site-header-actions">
@@ -98,13 +96,14 @@ const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, '')}
 
       <div class="site-mobile-menu" id="site-mobile-menu" data-site-mobile-menu hidden>
         <button class="site-mobile-menu-close" type="button" data-site-menu-close aria-label="Close navigation menu"><X size={30} /></button>
+        <div class="site-mobile-menu-brand">
+          <img src="/assets/images/royalty.png" width="52" height="52" alt="" class="site-header-logo" />
+          <span>{navSiteName}</span>
+        </div>
         <nav aria-label="Mobile navigation">
-          <a href="/menu">Slice Cakes</a>
-          <a href="/cakes">Celebration Cakes</a>
-          <a href="/order">Custom Orders</a>
-          <a href="/menu">Pastries &amp; Treats</a>
-          <a href="/bakery#gallery">Gallery</a>
-          <a href="/bakery">About</a>
+          {pages.map((item) => (
+            <a href={`/${item.file}`} aria-current={page === item.file ? 'page' : undefined}>{item.label}</a>
+          ))}
         </nav>
         <div class="site-mobile-socials" aria-label="Social media links">
           {settings.instagram_url && <a href={settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a>}
