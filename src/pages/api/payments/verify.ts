@@ -16,6 +16,7 @@ async function verifyAndRecord(reference: string) {
   if (invoice.status === 'cancelled') return { ok: false, error: 'This invoice has been cancelled.' };
   await supabase.from('invoice_payments').update({ status: 'successful', paid_at: result.data.paid_at || new Date().toISOString(), metadata: result.data }).eq('id', payment.id);
   await supabase.from('invoices').update({ status: 'paid', paid_at: result.data.paid_at || new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', invoice.id);
+  await supabase.from('orders').update({ payment_status: 'paid' }).eq('id', invoice.order_id);
   await logInvoiceActivity(supabase, invoice.id, 'paystack_payment_verified', 'Paystack payment verified successfully.', null, { reference });
   const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
   await sendPaymentReceiptEmail(supabase, payment, invoice, business?.business_name || 'Royalty Slice Cakes');
