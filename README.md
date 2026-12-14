@@ -10,7 +10,8 @@ A simple Astro + Supabase bakery website. Customers browse a product catalogue, 
 - Order requests saved to Supabase and listed in the admin dashboard.
 - WhatsApp Cloud API notification to the bakery after a request is saved.
 - Admin login, product/category management, image uploads and editable website details.
-- Invoice management with itemized invoices, fixed VAT, optional delivery charges, PDF print/download, email and WhatsApp sharing.\n- Paystack checkout, verified webhook payment updates and audited manual payment confirmation.
+- Invoice management with itemized invoices, fixed VAT, optional delivery charges, PDF print/download, email and WhatsApp sharing.
+- Paystack checkout, verified webhook payment updates and audited manual payment confirmation.
 
 ## Getting started
 
