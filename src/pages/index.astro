@@ -51,9 +51,19 @@ const displayProducts = featured.length ? featured : products.slice(0, 6);
   </section>
   <div class="hours-strip">
     <div class="wrap">
-      <span>{settings.address}</span>
-      <span>{settings.opening_hours}</span>
-      <a href="/visit">Visit Our Store →</a>
+      <span class="hours-strip-item">
+        <MapPin size={22} strokeWidth={2.2} aria-hidden="true" />
+        <span>{settings.address}</span>
+      </span>
+      <span class="hours-strip-item">
+        <Clock size={22} strokeWidth={2.2} aria-hidden="true" />
+        <span>{settings.opening_hours}</span>
+      </span>
+      <a class="hours-strip-item hours-strip-store" href="/visit">
+        <Store size={22} strokeWidth={2.2} aria-hidden="true" />
+        <span>Visit Our Store</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
   </div>
   <section class="wrap section">
