@@ -33,7 +33,12 @@ export const POST: APIRoute = async ({ request }) => {
   if (!['pending', 'successful'].includes(payment.status)) return new Response('Payment reference is no longer payable', { status: 409 });
   if (Number(verification.data.amount) !== Number(invoice.total_kobo) || Number(payment.amount_kobo) !== Number(invoice.total_kobo)) return new Response('Amount mismatch', { status: 400 });
   if (invoice.status === 'cancelled') return new Response('Invoice cancelled', { status: 409 });
-  if (invoice.status === 'paid' && payment.status === 'successful') return new Response('OK', { status: 200 });
+  if (invoice.status === 'paid' && payment.status === 'successful') {
+    const { data: business } = await supabase.from('site_settings').select('business_name').eq('id', 1).maybeSingle();
+    await sendPaymentReceiptEmail(supabase, payment, invoice, business?.business_name || 'Royalty Slice Cakes');
+    await supabase.from('payment_events').update({ processed_at: new Date().toISOString() }).eq('provider', 'paystack').eq('event_type', event.event).eq('reference', reference);
+    return new Response('OK', { status: 200 });
+  }
   if (invoice.status === 'paid') return new Response('Invoice already paid by another payment', { status: 409 });
   const paidAt = verification.data.paid_at || new Date().toISOString();
   await supabase.from('invoice_payments').update({ status: 'successful', paid_at: paidAt, metadata: verification.data }).eq('id', payment.id);
