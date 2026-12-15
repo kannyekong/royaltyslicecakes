@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Tags, Save, Trash2 , FileText } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, LogOut, Bell, PlusCircle, ShoppingBag, ChevronRight, ArrowRight, Tags, Save, Trash2 , FileText } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
@@ -20,7 +20,7 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 <details class="admin-notification"><summary aria-label="Notifications"><Bell size={19}/>{notificationNewOrderCount>0&&<span class="admin-notification-count">{notificationNewOrderCount>99?'99+':notificationNewOrderCount}</span>}</summary><div class="admin-notification-menu"><div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationNewOrderCount} new</span></div>{notificationOrders?.length?notificationOrders.map(item=><a class="admin-notification-item" href={`/admin/orders#order-${item.id}`}><span class="admin-notification-dot"></span><span><strong>{item.customer_name}</strong><small>{item.product_name} · {item.order_number}</small></span><ChevronRight size={16}/></a>):<p class="admin-notification-empty">You're all caught up.</p>}<a class="admin-notification-all" href="/admin/orders">View all order activity <ArrowRight size={15}/></a></div></details>
 <form action="/api/admin/logout" method="post"><button class="admin-link-button" type="submit"><LogOut size={16}/><span>Sign out</span></button></form></header>
 <div class="admin-layout"><aside class="admin-sidebar">
-<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a><a href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a><a href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a><a class="active" href="/admin/categories"><Tags size={18}/><span>Categories</span></a><a href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a><a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a>
+<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a><a href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a><a href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a><a class="active" href="/admin/categories"><Tags size={18}/><span>Categories</span></a><a href="/admin/orders"><ShoppingBag size={18}/><span>Orders</span></a><a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a>
 <a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a><a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
 <main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Product organisation</p><h1>Categories</h1><p>Create and edit the categories used to organise your products.</p></div></div>
