@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getServiceClient, requireAdmin } from '../../../lib/supabase';
+import { getServiceClient, requireAdmin } from '../../../../lib/supabase';
 
 const categories = ['ingredients', 'packaging', 'production', 'delivery', 'utilities', 'rent', 'staff', 'marketing', 'equipment', 'other'];
 const methods = ['cash', 'bank_transfer', 'pos', 'card', 'other'];
@@ -38,7 +38,7 @@ export const POST: APIRoute = async (context) => {
   const payload = { ...normalized.record };
   const result = id
     ? await supabase.from('finance_expenses').update(payload).eq('id', id).select('id').maybeSingle()
-    : await supabase.from('finance_expenses').insert({ ...payload, created_by: (await context.locals?.user?.id) ?? null }).select('id').single();
+    : await supabase.from('finance_expenses').insert(payload).select('id').single();
   if (result.error || !result.data) return Response.json({ error: 'Could not save this expense. Confirm the finance migration has been applied.' }, { status: 500 });
   return Response.json({ ok: true, id: result.data.id });
 };
