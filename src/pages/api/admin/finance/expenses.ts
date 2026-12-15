@@ -15,12 +15,13 @@ function normalizeExpense(body: Record<string, unknown>) {
   const amount = Number(body.amount);
   const dateValue = String(body.incurred_at ?? '');
   const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue) ? new Date(dateValue + 'T12:00:00+01:00') : new Date('invalid');
-  if (!description || description.length > 180) return { error: 'Enter a description (maximum 180 characters).' };
-  if (!categories.includes(category)) return { error: 'Select a valid expense category.' };
-  if (!methods.includes(paymentMethod)) return { error: 'Select a valid payment method.' };
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return { error: 'Enter a valid expense amount.' };
-  if (Number.isNaN(date.getTime())) return { error: 'Enter a valid expense date.' };
+  if (!description || description.length > 180) return { error: 'Enter a description (maximum 180 characters).', record: null };
+  if (!categories.includes(category)) return { error: 'Select a valid expense category.', record: null };
+  if (!methods.includes(paymentMethod)) return { error: 'Select a valid payment method.', record: null };
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return { error: 'Enter a valid expense amount.', record: null };
+  if (Number.isNaN(date.getTime())) return { error: 'Enter a valid expense date.', record: null };
   return {
+    error: null,
     record: {
       description, category, vendor, payment_method: paymentMethod, reference, notes,
       amount_kobo: Math.round(amount * 100), incurred_at: date.toISOString(),
