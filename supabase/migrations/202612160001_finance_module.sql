@@ -17,3 +17,6 @@ create table if not exists public.finance_expenses (
 );
 
 create index if not exists finance_expenses_incurred_idx on public.finance_expenses(incurred_at desc);
+
+alter table public.finance_expenses enable row level security;
+-- No anon/authenticated policies: finance records are accessed through admin-verified server routes using the service role.
