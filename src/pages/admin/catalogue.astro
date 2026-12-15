@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ShoppingBag, ChevronRight, ArrowRight , FileText } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ShoppingBag, ChevronRight, ArrowRight , FileText, ChartNoAxesCombined } from 'lucide-astro';
 import { getServiceClient, requireAdmin, formatNaira } from '../../lib/supabase';
 import ProductForm from '../../components/admin/ProductForm.astro';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
@@ -34,9 +34,9 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 <a  href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a>
 <a  href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a>
 <a class="active" href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
-<a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
+<a href="/admin/categories"><Tags size={18}/><span>Product Categories</span></a>
 <a  href="/admin/orders"><ShoppingBag size={18}/><span>Orders</span></a>
-<a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a>
+<a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a><a href="/admin/finance"><ChartNoAxesCombined size={18}/><span>Finance</span></a>
 <a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
