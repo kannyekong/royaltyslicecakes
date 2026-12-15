@@ -14,7 +14,10 @@ function normalizeExpense(body: Record<string, unknown>) {
   const notes = String(body.notes ?? '').trim() || null;
   const amount = Number(body.amount);
   const dateValue = String(body.incurred_at ?? '');
-  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue) ? new Date(dateValue + 'T12:00:00+01:00') : new Date('invalid');
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const dateParts = datePattern.test(dateValue) ? dateValue.split('-').map(Number) : [];
+  const isCalendarDate = dateParts.length === 3 && new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2])).toISOString().slice(0, 10) === dateValue;
+  const date = isCalendarDate ? new Date(dateValue + 'T12:00:00+01:00') : new Date('invalid');
   if (!description || description.length > 180) return { error: 'Enter a description (maximum 180 characters).', record: null };
   if (!categories.includes(category)) return { error: 'Select a valid expense category.', record: null };
   if (!methods.includes(paymentMethod)) return { error: 'Select a valid payment method.', record: null };
