@@ -13,7 +13,8 @@ function normalizeExpense(body: Record<string, unknown>) {
   const reference = String(body.reference ?? '').trim() || null;
   const notes = String(body.notes ?? '').trim() || null;
   const amount = Number(body.amount);
-  const date = new Date(String(body.incurred_at ?? ''));
+  const dateValue = String(body.incurred_at ?? '');
+  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(dateValue) ? new Date(dateValue + 'T12:00:00+01:00') : new Date('invalid');
   if (!description || description.length > 180) return { error: 'Enter a description (maximum 180 characters).' };
   if (!categories.includes(category)) return { error: 'Select a valid expense category.' };
   if (!methods.includes(paymentMethod)) return { error: 'Select a valid payment method.' };
