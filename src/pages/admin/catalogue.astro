@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight , FileText } from 'lucide-astro';
 import { getServiceClient, requireAdmin, formatNaira } from '../../lib/supabase';
 import ProductForm from '../../components/admin/ProductForm.astro';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
@@ -36,7 +36,8 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 <a class="active" href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
 <a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
 <a  href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
-<a  href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
+<a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a>
+<a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
 <main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Catalogue</p><h1>Product Catalogue</h1><p>View and update the cakes and confectionery available on your website.</p></div></div>

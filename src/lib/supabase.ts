@@ -61,6 +61,7 @@ export async function getSiteSettings() {
     about_image_url: null,
     instagram_url: '',
     facebook_url: '',
+    invoice_vat_rate: 7.5,
   };
   if (!supabaseUrl || !serviceRoleKey) return fallback;
   const { data } = await getServiceClient()

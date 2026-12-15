@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight , FileText } from 'lucide-astro';
 import { getSiteSettings, requireAdmin, getServiceClient } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const settings = await getSiteSettings();
@@ -56,6 +56,7 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 <a  href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
 <a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
 <a  href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
+<a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a>
 <a class="active" href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
@@ -132,6 +133,10 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
                   <label><input type="checkbox" name="remove_visit_video" value="1" /> Remove current store location video</label>
                 </div>
               )}
+            </div>
+            <h2>Invoice settings</h2>
+            <div class="admin-form-grid">
+              <div><label>Fixed VAT rate (%)</label><input name="invoice_vat_rate" type="number" min="0" max="100" step="0.01" value={settings.invoice_vat_rate ?? 7.5} required /><p class="admin-help">Applied to newly generated invoices. Existing invoices retain the VAT rate recorded when issued.</p></div>
             </div>
             <h2>Social media</h2>
             <div class="admin-form-grid">

@@ -9,10 +9,15 @@ export const POST: APIRoute = async (context) => {
   const fields = [
     'business_name', 'tagline', 'phone', 'whatsapp_number', 'email', 'address',
     'opening_hours', 'hero_title', 'hero_description', 'about_text',
-    'instagram_url', 'facebook_url',
+    'instagram_url', 'facebook_url', 'invoice_vat_rate',
   ];
   const record: Record<string, unknown> = {};
   for (const field of fields) record[field] = String(form.get(field) ?? '').trim();
+  const vatRate = Number(record.invoice_vat_rate);
+  if (!Number.isFinite(vatRate) || vatRate < 0 || vatRate > 100) {
+    return context.redirect('/admin/settings?error=vat', 303);
+  }
+  record.invoice_vat_rate = vatRate;
 
   const { data: currentSettings } = await supabase
     .from('site_settings')
