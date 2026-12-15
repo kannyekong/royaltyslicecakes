@@ -21,6 +21,9 @@ const [{data:payments,error:paymentsError},{data:expenses,error:expensesError},{
  supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
  supabase.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
 ]);
+if (paymentsError) console.error('Finance invoice payments query failed:', paymentsError);
+if (expensesError) console.error('Finance expenses query failed:', expensesError);
+const financeLoadErrors = [paymentsError && `Sales: ${paymentsError.message}`, expensesError && `Expenses: ${expensesError.message}`].filter(Boolean);
 const paymentRows=(payments??[]).map((p:any)=>({id:p.id,date:p.paid_at,kind:'Sale',category:'Invoice payment',description:(p.invoices as any)?.invoice_number+' · '+((p.invoices as any)?.customer_name??'Customer'),reference:p.reference??'',method:p.method,amount:Number(p.amount_kobo),recordId:p.id}));
 const expenseRows=(expenses??[]).map((e:any)=>({id:e.id,date:e.incurred_at,kind:'Expense',category:e.category,description:e.description,reference:e.reference??'',method:e.payment_method,amount:-Number(e.amount_kobo),recordId:e.id,vendor:e.vendor??'',notes:e.notes??''}));
 const rows=[...paymentRows,...expenseRows].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime());
@@ -44,7 +47,7 @@ const chartMax=Math.max(1,...monthly.flatMap(m=>[m.sales,m.expenses]));
 </aside>
 <main class="admin-main">
 <div class="admin-page-heading"><div><p class="admin-eyebrow">Business performance</p><h1>Finance</h1><p>Track confirmed sales, recorded expenses and your net cash position.</p></div><button type="button" id="new-expense" class="admin-primary-button" style="display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:10px;cursor:pointer;"><Plus size={17}/> Record expense</button></div>
-{(paymentsError||expensesError)&&<p class="admin-empty">Finance data could not be fully loaded. Confirm the finance migration has been applied and refresh this page.</p>}
+{financeLoadErrors.length>0&&<div class="admin-empty" role="alert"><strong>Some finance data could not be loaded.</strong><p>{financeLoadErrors.map((message)=><span>{message}</span>)}</p><small>Check the server-side error details and confirm the required invoice and finance migrations are applied to the Supabase project connected to this deployment.</small></div>}
 <div class="finance-stat-grid">
 <article class="finance-stat"><span><Banknote size={17}/> Confirmed sales</span><strong>{formatNairaKobo(revenue)}</strong><small>{saleCount} successful payments</small></article>
 <article class="finance-stat"><span><Receipt size={17}/> Recorded expenses</span><strong>{formatNairaKobo(expensesTotal)}</strong><small>{expenseCount} expense records</small></article>
@@ -106,7 +109,7 @@ function resetExpenseForm(){
  const form=document.querySelector<HTMLFormElement>('#expense-form');form?.reset();
  (document.querySelector<HTMLInputElement>('#expense-id')!).value='';
  (document.querySelector<HTMLElement>('#expense-form-title')!).textContent='Record an expense';
- const dateInput=document.querySelector<HTMLInputElement>('#expense-date');if(dateInput)dateInput.value=new Date().toISOString().slice(0,10);
+ const dateInput=document.querySelector<HTMLInputElement>('#expense-date');if(dateInput){const today=new Date();const localDate=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');dateInput.value=localDate;}
 }
 document.querySelector<HTMLButtonElement>('#new-expense')?.addEventListener('click',()=>{resetExpenseForm();document.querySelector('#expense-panel')?.scrollIntoView({behavior:'smooth'});});
 document.querySelector<HTMLButtonElement>('#cancel-expense')?.addEventListener('click',resetExpenseForm);
