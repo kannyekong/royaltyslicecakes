@@ -6,7 +6,7 @@ const supabase = getServiceClient();
 const orderPage = Math.max(1, Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1);
 const pageSize = 10;
 const requestedDate = Astro.url.searchParams.get('date') ?? '';
-const dateParts = requestedDate.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+const dateParts = requestedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 const parsedDate = dateParts ? new Date(Date.UTC(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))) : null;
 const selectedDate = parsedDate && parsedDate.toISOString().slice(0, 10) === requestedDate ? requestedDate : '';
 const nextDate = selectedDate ? new Date(Date.UTC(parsedDate!.getUTCFullYear(), parsedDate!.getUTCMonth(), parsedDate!.getUTCDate() + 1)).toISOString().slice(0, 10) : '';
