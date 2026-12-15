@@ -1,0 +1,144 @@
+---
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ShoppingBag, ChevronRight, ArrowRight, FileText, ChartNoAxesCombined, Search, Download, Plus, Pencil, Trash2, CalendarDays, Wallet, TrendingUp, Receipt, Banknote } from 'lucide-astro';
+import { getServiceClient, requireAdmin } from '../../lib/supabase';
+import { formatNairaKobo } from '../../lib/invoices';
+import AdminFeedback from '../../components/admin/AdminFeedback';
+if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
+const supabase = getServiceClient();
+const fromDate = Astro.url.searchParams.get('from') ?? '';
+const toDate = Astro.url.searchParams.get('to') ?? '';
+const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(value + 'T00:00:00Z').getTime());
+const safeFrom = validDate(fromDate) ? fromDate : '';
+const safeTo = validDate(toDate) ? toDate : '';
+const fromIso = safeFrom ? new Date(safeFrom + 'T00:00:00+01:00').toISOString() : '';
+const toExclusive = safeTo ? new Date(new Date(safeTo + 'T00:00:00+01:00').getTime() + 86400000).toISOString() : '';
+let paymentsQuery = supabase.from('invoice_payments').select('id,invoice_id,method,amount_kobo,status,reference,paid_at,invoices(invoice_number,customer_name)').eq('status','successful').order('paid_at',{ascending:false}).limit(1000);
+let expensesQuery = supabase.from('finance_expenses').select('*').order('incurred_at',{ascending:false}).limit(1000);
+if (safeFrom) { paymentsQuery = paymentsQuery.gte('paid_at',fromIso); expensesQuery = expensesQuery.gte('incurred_at',fromIso); }
+if (toExclusive) { paymentsQuery = paymentsQuery.lt('paid_at',toExclusive); expensesQuery = expensesQuery.lt('incurred_at',toExclusive); }
+const [{data:payments,error:paymentsError},{data:expenses,error:expensesError},{data:notificationOrders},{count:notificationCount}] = await Promise.all([
+ paymentsQuery, expensesQuery,
+ supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
+ supabase.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
+]);
+const paymentRows=(payments??[]).map((p:any)=>({id:p.id,date:p.paid_at,kind:'Sale',category:'Invoice payment',description:(p.invoices as any)?.invoice_number+' · '+((p.invoices as any)?.customer_name??'Customer'),reference:p.reference??'',method:p.method,amount:Number(p.amount_kobo),recordId:p.id}));
+const expenseRows=(expenses??[]).map((e:any)=>({id:e.id,date:e.incurred_at,kind:'Expense',category:e.category,description:e.description,reference:e.reference??'',method:e.payment_method,amount:-Number(e.amount_kobo),recordId:e.id,vendor:e.vendor??'',notes:e.notes??''}));
+const rows=[...paymentRows,...expenseRows].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime());
+const revenue=paymentRows.reduce((s,r)=>s+r.amount,0);
+const expensesTotal=expenseRows.reduce((s,r)=>s-r.amount,0);
+const net=revenue-expensesTotal;
+const saleCount=paymentRows.length;
+const expenseCount=expenseRows.length;
+const avgSale=saleCount?Math.round(revenue/saleCount):0;
+const formatDate=(v:string)=>new Date(v).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
+const monthly=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return {key,label:d.toLocaleDateString('en-NG',{month:'short'}),sales:0,expenses:0};});
+paymentRows.concat(expenseRows).forEach(r=>{const key=new Date(r.date).getFullYear()+'-'+String(new Date(r.date).getMonth()+1).padStart(2,'0');const m=monthly.find(x=>x.key===key);if(m){if(r.kind==='Sale')m.sales+=r.amount;else m.expenses-=r.amount;}});
+const chartMax=Math.max(1,...monthly.flatMap(m=>[m.sales,m.expenses]));
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Finance | Royalty Slice Cakes</title><link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg"/><link rel="stylesheet" href="/assets/css/admin.css?v=1.3.0"/></head>
+<body class="admin-body">
+<header class="admin-topbar"><a href="/admin/" class="admin-brand"><img src="/assets/images/logo.jpeg" alt=""/><span>Royalty Slice Cakes</span></a><details class="admin-notification"><summary aria-label="Notifications"><Bell size={19}/>{(notificationCount??0)>0&&<span class="admin-notification-count">{notificationCount}</span>}</summary><div class="admin-notification-menu"><div class="admin-notification-heading"><strong>New order requests</strong><span>{notificationCount??0} new</span></div>{notificationOrders?.map(o=><a class="admin-notification-item" href={`/admin/orders#order-${o.id}`}><strong>{o.customer_name}</strong><small>{o.order_number}</small></a>)}<a class="admin-notification-all" href="/admin/orders">View orders <ArrowRight size={15}/></a></div></details><form action="/api/admin/logout" method="post"><button class="admin-link-button" type="submit"><LogOut size={16}/><span>Sign out</span></button></form></header>
+<div class="admin-layout"><aside class="admin-sidebar">
+<a href="/admin/"><LayoutDashboard size={18}/><span>Dashboard</span></a><a href="/admin/products"><PlusCircle size={18}/><span>Add products</span></a><a href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a><a href="/admin/categories"><Tags size={18}/><span>Product Categories</span></a><a href="/admin/orders"><ShoppingBag size={18}/><span>Orders</span></a><a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a><a class="active" href="/admin/finance"><ChartNoAxesCombined size={18}/><span>Finance</span></a><a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a><a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
+</aside>
+<main class="admin-main">
+<div class="admin-page-heading"><div><p class="admin-eyebrow">Business performance</p><h1>Finance</h1><p>Track confirmed sales, recorded expenses and your net cash position.</p></div><button type="button" id="new-expense" class="admin-primary-button" style="display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:10px;cursor:pointer;"><Plus size={17}/> Record expense</button></div>
+{(paymentsError||expensesError)&&<p class="admin-empty">Finance data could not be fully loaded. Confirm the finance migration has been applied and refresh this page.</p>}
+<div class="finance-stat-grid">
+<article class="finance-stat"><span><Banknote size={17}/> Confirmed sales</span><strong>{formatNairaKobo(revenue)}</strong><small>{saleCount} successful payments</small></article>
+<article class="finance-stat"><span><Receipt size={17}/> Recorded expenses</span><strong>{formatNairaKobo(expensesTotal)}</strong><small>{expenseCount} expense records</small></article>
+<article class="finance-stat"><span><TrendingUp size={17}/> Net cash position</span><strong class={net<0?'finance-negative':''}>{formatNairaKobo(net)}</strong><small>Sales less recorded expenses</small></article>
+<article class="finance-stat"><span><Wallet size={17}/> Average sale</span><strong>{formatNairaKobo(avgSale)}</strong><small>Per successful payment</small></article>
+</div>
+<p class="finance-note">Net cash position is a management view based on recorded income and expenses, not a full accounting profit figure. Add ingredient, labour, packaging and other operating costs consistently for a more meaningful result. Only confirmed successful invoice payments count as sales.</p>
+<section class="admin-panel finance-chart-panel"><div class="admin-panel-heading"><div><h2>Sales vs expenses</h2><p>Monthly comparison · last 6 months</p></div><div class="finance-legend"><span><i class="finance-dot finance-sales"></i>Sales</span><span><i class="finance-dot finance-costs"></i>Expenses</span></div></div>
+<div class="finance-chart" role="img" aria-label="Monthly sales and recorded expenses bar chart">
+{monthly.map(m=><div class="finance-chart-month"><div class="finance-chart-bars"><div class="finance-bar finance-sales" style={`height:${Math.max(2,m.sales/chartMax*100)}%`} title={`Sales ${formatNairaKobo(m.sales)}`}></div><div class="finance-bar finance-costs" style={`height:${Math.max(2,m.expenses/chartMax*100)}%`} title={`Expenses ${formatNairaKobo(m.expenses)}`}></div></div><span>{m.label}</span></div>)}
+</div><div class="finance-chart-foot"><span>Sales: {formatNairaKobo(monthly.reduce((s,m)=>s+m.sales,0))}</span><span>Expenses: {formatNairaKobo(monthly.reduce((s,m)=>s+m.expenses,0))}</span></div></section>
+<section class="admin-panel"><div class="admin-panel-heading"><div><h2>Financial activity</h2><p>{rows.length} records in the selected period</p></div><button type="button" id="export-finance" class="admin-link-button" style="display:inline-flex;align-items:center;gap:8px;"><Download size={17}/> Export CSV</button></div>
+<form method="get" action="/admin/finance" class="finance-filter-row"><label>From <input type="date" name="from" value={safeFrom}/></label><label>To <input type="date" name="to" value={safeTo}/></label><button type="submit" class="admin-link-button">Apply dates</button><a href="/admin/finance" class="admin-link-button">Clear</a></form>
+<div class="finance-tools"><label><Search size={17}/><input id="finance-search" type="search" placeholder="Search description, reference, vendor..."/></label><select id="finance-type"><option value="all">All activity</option><option value="Sale">Sales only</option><option value="Expense">Expenses only</option></select><select id="finance-category"><option value="all">All categories</option>{Array.from(new Set(rows.map(r=>r.category))).map(category=><option value={category}>{category}</option>)}</select><select id="finance-method"><option value="all">All payment methods</option>{Array.from(new Set(rows.map(r=>r.method))).map(method=><option value={method}>{method.replace('_',' ')}</option>)}</select><select id="finance-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="highest">Highest amount</option><option value="lowest">Lowest amount</option></select></div>
+<div class="admin-table-wrap"><table class="admin-table" id="finance-table"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Category</th><th>Method</th><th>Reference</th><th style="text-align:right">Amount</th><th>Manage</th></tr></thead><tbody id="finance-rows">
+{rows.map(row=><tr data-finance-row data-kind={row.kind} data-category={row.category} data-method={row.method} data-date={row.date} data-amount={Math.abs(row.amount)} data-search={`${row.description} ${row.reference} ${row.vendor??''} ${row.category}`.toLowerCase()}><td>{formatDate(row.date)}</td><td><span class={row.kind==='Sale'?'status status-success':'status status-warning'}>{row.kind}</span></td><td><strong>{row.description}</strong>{row.vendor&&<small>{row.vendor}</small>}</td><td>{row.category.replaceAll('_',' ')}</td><td>{row.method.replaceAll('_',' ')}</td><td>{row.reference||'—'}</td><td class={row.amount<0?'finance-negative':'finance-positive'} style="text-align:right;font-weight:700">{row.amount<0?'−':'+'}{formatNairaKobo(Math.abs(row.amount))}</td><td>{row.kind==='Expense'?<div class="finance-row-actions"><button type="button" data-edit-expense data-id={row.id} data-description={row.description} data-category={row.category} data-vendor={row.vendor??''} data-amount={(Math.abs(row.amount)/100).toFixed(2)} data-method={row.method} data-reference={row.reference} data-date={row.date.slice(0,10)} data-notes={row.notes??''} aria-label="Edit expense"><Pencil size={15}/></button><button type="button" data-delete-expense data-id={row.id} aria-label="Delete expense"><Trash2 size={15}/></button></div>:'—'}</td></tr>)}
+</tbody></table></div><p id="finance-empty" class="admin-empty" hidden>No financial records match these filters.</p>
+</section>
+<section class="admin-panel finance-expense-panel" id="expense-panel"><div class="admin-panel-heading"><div><h2 id="expense-form-title">Record an expense</h2><p>Log ingredient purchases, packaging, delivery, utilities and other business costs.</p></div></div>
+<form id="expense-form" class="finance-expense-form">
+<input type="hidden" name="id" id="expense-id"/>
+<label>Description<input name="description" id="expense-description" required maxlength="180" placeholder="e.g. Flour and butter purchase"/></label>
+<label>Category<select name="category" id="expense-category" required><option value="ingredients">Ingredients</option><option value="packaging">Packaging</option><option value="production">Production</option><option value="delivery">Delivery</option><option value="utilities">Utilities</option><option value="rent">Rent</option><option value="staff">Staff</option><option value="marketing">Marketing</option><option value="equipment">Equipment</option><option value="other">Other</option></select></label>
+<label>Amount (₦)<input name="amount" id="expense-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"/></label>
+<label>Date<input name="incurred_at" id="expense-date" type="date" required/></label>
+<label>Vendor / paid to<input name="vendor" id="expense-vendor" placeholder="Optional"/></label>
+<label>Payment method<select name="payment_method" id="expense-method"><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="pos">POS</option><option value="card">Card</option><option value="other">Other</option></select></label>
+<label>Reference<input name="reference" id="expense-reference" placeholder="Receipt or transaction reference"/></label>
+<label class="finance-wide">Notes<textarea name="notes" id="expense-notes" rows="2" placeholder="Additional details (optional)"></textarea></label>
+<div class="finance-form-actions"><button type="submit" class="admin-primary-button">Save expense</button><button type="button" id="cancel-expense" class="admin-link-button">Clear form</button></div>
+</form></section>
+</main></div>
+<script>
+const toast=(message:string,type='info')=>window.dispatchEvent(new CustomEvent('admin:toast',{detail:{message,type}}));
+const search=document.querySelector<HTMLInputElement>('#finance-search');
+const typeFilter=document.querySelector<HTMLSelectElement>('#finance-type');
+const categoryFilter=document.querySelector<HTMLSelectElement>('#finance-category');
+const methodFilter=document.querySelector<HTMLSelectElement>('#finance-method');
+const sortFilter=document.querySelector<HTMLSelectElement>('#finance-sort');
+const tbody=document.querySelector<HTMLElement>('#finance-rows');
+const empty=document.querySelector<HTMLElement>('#finance-empty');
+const rows=Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-finance-row]'));
+
+// Apply text, type, category and payment-method filters, then sort the visible finance activity.
+function filterFinanceRows(){
+ const term=(search?.value??'').trim().toLowerCase();
+ const type=typeFilter?.value??'all',category=categoryFilter?.value??'all',method=methodFilter?.value??'all';
+ const visible=rows.filter(row=>(row.dataset.search??'').includes(term)&&(type==='all'||row.dataset.kind===type)&&(category==='all'||row.dataset.category===category)&&(method==='all'||row.dataset.method===method));
+ const sort=sortFilter?.value??'newest';
+ visible.sort((a,b)=>sort==='oldest'?String(a.dataset.date).localeCompare(String(b.dataset.date)):sort==='highest'?Number(b.dataset.amount)-Number(a.dataset.amount):sort==='lowest'?Number(a.dataset.amount)-Number(b.dataset.amount):String(b.dataset.date).localeCompare(String(a.dataset.date)));
+ rows.forEach(row=>row.hidden=true);
+ visible.forEach(row=>{row.hidden=false;tbody?.appendChild(row);});
+ if(empty)empty.hidden=visible.length>0;
+}
+[search,typeFilter,categoryFilter,methodFilter,sortFilter].forEach(el=>el?.addEventListener(el===search?'input':'change',filterFinanceRows));
+
+// Populate the expense editor from a selected record, or clear it for a new expense.
+function resetExpenseForm(){
+ const form=document.querySelector<HTMLFormElement>('#expense-form');form?.reset();
+ (document.querySelector<HTMLInputElement>('#expense-id')!).value='';
+ (document.querySelector<HTMLElement>('#expense-form-title')!).textContent='Record an expense';
+ const dateInput=document.querySelector<HTMLInputElement>('#expense-date');if(dateInput)dateInput.value=new Date().toISOString().slice(0,10);
+}
+document.querySelector<HTMLButtonElement>('#new-expense')?.addEventListener('click',()=>{resetExpenseForm();document.querySelector('#expense-panel')?.scrollIntoView({behavior:'smooth'});});
+document.querySelector<HTMLButtonElement>('#cancel-expense')?.addEventListener('click',resetExpenseForm);
+document.querySelectorAll<HTMLButtonElement>('[data-edit-expense]').forEach(button=>button.addEventListener('click',()=>{
+ const fields=['id','description','category','vendor','amount','method','reference','date','notes'];
+ const targets=['expense-id','expense-description','expense-category','expense-vendor','expense-amount','expense-method','expense-reference','expense-date','expense-notes'];
+ fields.forEach((field,index)=>{const input=document.getElementById(targets[index]) as HTMLInputElement|null;if(input)input.value=button.dataset[field==='method'?'method':field]??'';});
+ (document.querySelector<HTMLElement>('#expense-form-title')!).textContent='Edit expense';
+ document.querySelector('#expense-panel')?.scrollIntoView({behavior:'smooth'});
+}));
+document.querySelector<HTMLFormElement>('#expense-form')?.addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.currentTarget as HTMLFormElement;const data=Object.fromEntries(new FormData(form).entries());
+ const response=await fetch('/api/admin/finance/expenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok){toast(result.error??'Could not save expense.','error');return;}
+ toast('Expense saved.','success');window.location.reload();
+});
+document.querySelectorAll<HTMLButtonElement>('[data-delete-expense]').forEach(button=>button.addEventListener('click',async()=>{
+ if(!confirm('Delete this expense record? This cannot be undone.'))return;
+ const response=await fetch('/api/admin/finance/expenses',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:button.dataset.id})});
+ if(!response.ok){toast('Could not delete expense.','error');return;}window.location.reload();
+}));
+document.querySelector<HTMLButtonElement>('#export-finance')?.addEventListener('click',()=>{
+ const visible=rows.filter(row=>!row.hidden);const quote=(v:string)=>'"'+v.replace(/"/g,'""')+'"';
+ const lines=[['Date','Type','Description','Category','Method','Reference','Amount (kobo)'].map(quote).join(',')];
+ visible.forEach(row=>{const cells=row.querySelectorAll('td');const amount=Number(row.dataset.amount)*(row.dataset.kind==='Expense'?-1:1);lines.push([cells[0]?.innerText??'',cells[1]?.innerText??'',cells[2]?.innerText??'',cells[3]?.innerText??'',cells[4]?.innerText??'',cells[5]?.innerText??'',String(amount)].map(quote).join(','));});
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'}));const link=document.createElement('a');link.href=url;link.download='royalty-slice-finance.csv';link.click();URL.revokeObjectURL(url);
+});
+resetExpenseForm();
+</script>
+<AdminFeedback client:load/>
+<style>
+.finance-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}.finance-stat{background:var(--surface,#fff);border:1px solid var(--border-color,#e8e5e9);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;min-width:0}.finance-stat>span{display:flex;align-items:center;gap:8px;color:var(--muted,#777);font-size:13px;font-weight:700}.finance-stat strong{font-size:clamp(20px,2vw,28px);color:var(--text,#27232a);overflow-wrap:anywhere}.finance-stat small,.finance-chart-panel p{color:var(--muted,#777)}.finance-negative{color:#c2413b!important}.finance-positive{color:#16834c}.finance-note{padding:12px 15px;border-left:3px solid #b68a45;background:var(--surface,#fff);color:var(--muted,#68616c);font-size:13px;line-height:1.6;margin-bottom:20px}.finance-chart-panel{margin-bottom:20px}.finance-legend{display:flex;gap:16px;font-size:12px;color:var(--muted,#777)}.finance-legend span{display:flex;align-items:center;gap:6px}.finance-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.finance-sales{background:#7b3f91}.finance-costs{background:#d9a441}.finance-chart{height:230px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;align-items:end;padding:20px 10px 0;border-bottom:1px solid var(--border-color,#e8e5e9)}.finance-chart-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:10px;color:var(--muted,#777);font-size:12px}.finance-chart-bars{height:185px;width:100%;display:flex;align-items:end;justify-content:center;gap:6px}.finance-bar{width:min(28px,35%);min-height:2px;border-radius:6px 6px 0 0}.finance-chart-foot{display:flex;justify-content:space-between;gap:12px;padding-top:12px;color:var(--muted,#777);font-size:12px}.finance-filter-row,.finance-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0}.finance-filter-row label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted,#777)}.finance-filter-row input,.finance-tools select,.finance-tools label,.finance-expense-form input,.finance-expense-form select,.finance-expense-form textarea{border:1px solid var(--border-color,#e5e1e7);border-radius:9px;background:var(--surface,#fff);padding:10px 12px;color:var(--text,#27232a)}.finance-tools label{display:flex;align-items:center;gap:8px;flex:1;min-width:220px}.finance-tools label input{border:0;outline:0;background:transparent;width:100%}.finance-row-actions{display:flex;gap:6px}.finance-row-actions button{border:1px solid var(--border-color,#e5e1e7);background:transparent;border-radius:7px;padding:7px;cursor:pointer}.finance-row-actions button:last-child{color:#c2413b}.finance-expense-panel{margin-top:20px}.finance-expense-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.finance-expense-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted,#777)}.finance-expense-form input,.finance-expense-form select,.finance-expense-form textarea{width:100%;font:inherit;font-weight:400}.finance-wide{grid-column:1/-1}.finance-form-actions{grid-column:1/-1;display:flex;gap:10px}.admin-primary-button{background:#4f016c;color:white;font-weight:700}.admin-primary-button:disabled{opacity:.6}@media(max-width:1000px){.finance-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-expense-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.finance-stat-grid{grid-template-columns:1fr 1fr;gap:9px}.finance-stat{padding:14px}.finance-chart{gap:6px;padding-inline:0}.finance-chart-bars{gap:3px}.finance-expense-form{grid-template-columns:1fr}.finance-wide,.finance-form-actions{grid-column:auto}.finance-chart-foot{flex-direction:column}.finance-filter-row label{width:100%;justify-content:space-between}}
+</style>
+</body></html>
