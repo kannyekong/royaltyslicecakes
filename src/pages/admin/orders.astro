@@ -1,25 +1,39 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ClipboardList, ChevronRight, ArrowRight, Search, Filter, Download, Trash2 , FileText } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ShoppingBag, ChevronRight, ArrowRight, Search, Filter, Download, Trash2, FileText, CalendarDays } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
 const orderPage = Math.max(1, Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1);
 const pageSize = 10;
-const [{ data: orders }, { count: orderTotal }, { data: notificationOrders }, { count: notificationCount }] = await Promise.all([
-supabase.from('orders').select('*').order('created_at',{ascending:false}).range((orderPage - 1) * pageSize, orderPage * pageSize - 1),
-supabase.from('orders').select('*',{count:'exact',head:true}),
+const requestedDate = Astro.url.searchParams.get('date') ?? '';
+const dateParts = requestedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+const parsedDate = dateParts ? new Date(Date.UTC(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))) : null;
+const selectedDate = parsedDate && parsedDate.toISOString().slice(0, 10) === requestedDate ? requestedDate : '';
+const nextDate = selectedDate ? new Date(Date.UTC(parsedDate!.getUTCFullYear(), parsedDate!.getUTCMonth(), parsedDate!.getUTCDate() + 1)).toISOString().slice(0, 10) : '';
+const dateStart = selectedDate ? new Date(selectedDate + 'T00:00:00+01:00').toISOString() : '';
+const dateEnd = nextDate ? new Date(nextDate + 'T00:00:00+01:00').toISOString() : '';
+let ordersQuery = supabase.from('orders').select('*').order('created_at', { ascending: false });
+let filteredCountQuery = supabase.from('orders').select('*', { count: 'exact', head: true });
+if (selectedDate) {
+  ordersQuery = ordersQuery.gte('created_at', dateStart).lt('created_at', dateEnd);
+  filteredCountQuery = filteredCountQuery.gte('created_at', dateStart).lt('created_at', dateEnd);
+}
+const [{ data: orders }, { count: filteredOrderTotal }, { count: orderTotal }, { data: notificationOrders }, { count: notificationCount }] = await Promise.all([
+ordersQuery.range((orderPage - 1) * pageSize, orderPage * pageSize - 1),
+filteredCountQuery,
+supabase.from('orders').select('*', { count: 'exact', head: true }),
 supabase.from('orders').select('id,order_number,customer_name,product_name,created_at').eq('status','new').order('created_at',{ascending:false}).limit(5),
 supabase.from('orders').select('*',{count:'exact',head:true}).eq('status','new'),
 ]);
 const notificationNewOrderCount=notificationCount??0;
-const orderPageCount=Math.max(1,Math.ceil((orderTotal??0)/pageSize));
+const orderPageCount=Math.max(1,Math.ceil((filteredOrderTotal??0)/pageSize));
 const formatDate=(value:string)=>new Date(value).toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'});
 const orderIds=(orders??[]).map(order=>order.id);
 const {data:orderInvoices}=orderIds.length?await supabase.from('invoices').select('id,order_id,invoice_number,status').in('order_id',orderIds):{data:[]};
 import AdminFeedback from '../../components/admin/AdminFeedback';
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Contact form submissions | Royalty Slice Cakes</title><link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg"/><link rel="stylesheet" href="/assets/css/admin.css?v=1.3.0"/></head>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Orders | Royalty Slice Cakes</title><link rel="icon" type="image/jpeg" href="/assets/images/logo.jpeg"/><link rel="stylesheet" href="/assets/css/admin.css?v=1.3.0"/></head>
 <body class="admin-body">
 <header class="admin-topbar">
 <a href="/admin/" class="admin-brand" aria-label="Royalty Slice admin dashboard"><img src="/assets/images/logo.jpeg" alt="Royalty Slice Cakes & Confectionery"/><span>Royalty Slice Cakes</span></a>
@@ -33,24 +47,29 @@ import AdminFeedback from '../../components/admin/AdminFeedback';
 <a href="/admin/products#add-product"><PlusCircle size={18}/><span>Add products</span></a>
 <a href="/admin/catalogue"><Package size={18}/><span>Product Catalogue</span></a>
 <a href="/admin/categories"><Tags size={18}/><span>Categories</span></a>
-<a class="active" href="/admin/orders"><ClipboardList size={18}/><span>Contact form submissions</span></a>
+<a class="active" href="/admin/orders"><ShoppingBag size={18}/><span>Orders</span></a>
 <a href="/admin/invoices"><FileText size={18}/><span>Invoices</span></a>
 <a href="/admin/settings"><Settings size={18}/><span>Website settings</span></a>
 <a href="/" target="_blank" rel="noreferrer"><ExternalLink size={17}/><span>View live website</span></a>
 </aside>
-<main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Customer contact forms</p><h1>Contact form submissions</h1><p>View cake and confectionery orders and enquiries submitted through the website forms.</p></div></div>
-<div class="admin-stats admin-order-stats"><article><span>Total submissions</span><strong>{orderTotal??0}</strong></article><article><span>Awaiting attention</span><strong>{notificationNewOrderCount}</strong></article></div>
-<section class="admin-panel"><div class="admin-panel-heading"><h2>Contact form submissions</h2><span>{orderTotal??0} total · Page {orderPage} of {orderPageCount}</span></div>
+<main class="admin-main"><div class="admin-page-heading"><div><p class="admin-eyebrow">Order management</p><h1>Orders</h1><p>Review customer orders, track fulfilment and follow up on outstanding requests.</p></div></div>
+<div class="admin-stats admin-order-stats"><article><span>Total orders</span><strong>{orderTotal??0}</strong></article><article><span>Awaiting attention</span><strong>{notificationNewOrderCount}</strong></article></div>
+<section class="admin-panel"><div class="admin-panel-heading"><h2>Orders</h2><span>{filteredOrderTotal??0} {selectedDate ? "orders on " + new Date(selectedDate + "T00:00:00").toLocaleDateString("en-NG",{dateStyle:"medium"}) : "total"} · Page {orderPage} of {orderPageCount}</span></div>
+<form method="get" action="/admin/orders" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 0 14px;">
+<label style="display:flex;align-items:center;gap:8px;"><CalendarDays size={17}/><span>Orders for date</span><input type="date" name="date" value={selectedDate} aria-label="Select order date" style="padding:10px 12px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);"/></label>
+<button type="submit" class="admin-link-button" style="border:1px solid var(--border-color,#e5e7eb);border-radius:10px;padding:10px 14px;">Show orders</button>
+{selectedDate&&<a href="/admin/orders" class="admin-link-button" style="padding:10px 8px;">Clear date</a>}
+</form>
 <div class="admin-order-tools" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 0;">
 <label style="display:flex;align-items:center;gap:8px;flex:1;min-width:220px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;padding:0 12px;"><Search size={17}/><input id="order-search" type="search" placeholder="Search reference, customer, phone or product" aria-label="Search order requests" style="border:0;outline:0;background:transparent;width:100%;padding:12px 0;"/></label>
 <label style="display:flex;align-items:center;gap:8px;"><Filter size={17}/><select id="order-status-filter" aria-label="Filter orders by status" style="padding:11px 12px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:var(--surface,#fff);"><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="accepted">Accepted</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
 <button id="export-orders" type="button" class="admin-link-button" style="display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;padding:10px 14px;"><Download size={17}/> Export data</button>
 </div>
-<p id="order-filter-empty" class="admin-empty" hidden>No order requests match your search or filter.</p>
+<p id="order-filter-empty" class="admin-empty" hidden>No orders match your search or status filter for this date.</p>
 {orders?.length?<div class="admin-table-wrap"><table class="admin-table admin-orders-table"><thead><tr><th>Reference</th><th>Customer</th><th>Request</th><th>Fulfilment</th><th>Received</th><th>Status</th><th>Telegram</th><th>Payment</th><th>Invoice</th><th>Action</th></tr></thead><tbody>
 {orders.map(order=><tr id={`order-${order.id}`} data-order-row data-status={order.status} data-preferred-date={order.preferred_date ?? ''} data-delivery-address={order.delivery_address ?? ''} data-customer-note={order.customer_note ?? ''} class={order.status==='new'?'admin-order-new':''}><td><strong>{order.order_number}</strong></td><td>{order.customer_name}<small>{order.customer_phone}</small><small>{order.customer_email||'No email provided'}</small></td><td><strong>{order.product_name}</strong><small>Quantity: {order.quantity}</small><details class="admin-order-details"><summary>View form details</summary><small>Preferred date: {order.preferred_date||'Not specified'}</small><small>Delivery address: {order.delivery_address||'Collection / not applicable'}</small><small>Customer notes: {order.customer_note||'None'}</small></details></td><td>{order.fulfilment_method}</td><td>{formatDate(order.created_at)}</td><td><select data-order-status data-id={order.id} value={order.status}><option value="new">New</option><option value="contacted">Contacted</option><option value="accepted">Accepted</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td><td><span class={`status status-${order.notification_status}`}>{order.notification_status}</span>{order.notification_error&&<small title={order.notification_error}>Notification issue</small>}</td><td><span class={order.payment_status==='paid'?'status status-success':'status status-warning'}>{order.payment_status==='paid'?'Paid':'Unpaid'}</span></td><td>{orderInvoices?.find(invoice=>invoice.order_id===order.id)?<a href={`/admin/invoices/${orderInvoices.find(invoice=>invoice.order_id===order.id)?.id}`}>View invoice</a>:<a href={`/admin/invoices/new?order=${order.id}`}>Generate invoice</a>}</td><td><button type="button" data-delete-order data-id={order.id} aria-label={`Delete order ${order.order_number}`} title="Delete order" style="border:0;background:transparent;color:#dc2626;cursor:pointer;padding:8px;"><Trash2 size={17}/></button></td></tr>)}
-</tbody></table></div>:<p class="admin-empty">No contact form submissions have been received yet.</p>}
-{orderPageCount>1&&<nav class="admin-pagination" aria-label="Contact form submission pages">{orderPage>1?<a href={`/admin/orders?page=${orderPage-1}`}>← Previous</a>:<span class="disabled">← Previous</span>}<span>Page {orderPage} of {orderPageCount}</span>{orderPage<orderPageCount?<a href={`/admin/orders?page=${orderPage+1}`}>Next →</a>:<span class="disabled">Next →</span>}</nav>}
+</tbody></table></div>:<p class="admin-empty">No orders have been received for this date yet.</p>}
+{orderPageCount>1&&<nav class="admin-pagination" aria-label="Order pages">{orderPage>1?<a href={`/admin/orders?page=${orderPage-1}${selectedDate ? `&date=${selectedDate}` : ""}`}>← Previous</a>:<span class="disabled">← Previous</span>}<span>Page {orderPage} of {orderPageCount}</span>{orderPage<orderPageCount?<a href={`/admin/orders?page=${orderPage+1}${selectedDate ? `&date=${selectedDate}` : ""}`}>Next →</a>:<span class="disabled">Next →</span>}</nav>}
 </section></main></div>
 <script>
 
