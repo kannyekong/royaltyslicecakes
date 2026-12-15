@@ -1,5 +1,5 @@
 ---
-import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ShoppingBag, ChevronRight, ArrowRight, Search, Filter, Download, Trash2, FileText, CalendarDays } from 'lucide-astro';
+import { LayoutDashboard, Package, Settings, ExternalLink, Tags, LogOut, Bell, PlusCircle, ShoppingBag, ChevronRight, ArrowRight, Search, Filter, Download, Trash2, FileText, CalendarDays, ChartNoAxesCombined } from 'lucide-astro';
 import { getServiceClient, requireAdmin } from '../../lib/supabase';
 if (!(await requireAdmin(Astro))) return Astro.redirect('/admin/login');
 const supabase = getServiceClient();
